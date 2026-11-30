@@ -74,6 +74,17 @@ export default function ProjectStage() {
     };
   }, [count]);
 
+  // Voltando de um case (/#slug), abre direto no projeto de onde a pessoa veio.
+  useEffect(() => {
+    const i = projects.findIndex((p) => p.slug === window.location.hash.slice(1));
+    if (i < 0) return;
+    const id = window.requestAnimationFrame(() => {
+      activeRef.current = i + 1;
+      setActive(i + 1);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
   // Trava o scroll da página (some a barra de scroll).
   useEffect(() => {
     const prev = document.documentElement.style.overflow;

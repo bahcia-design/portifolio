@@ -1,4 +1,36 @@
+/**
+ * Case completo de um projeto (página /cases/[slug]).
+ *
+ * Regra de ouro: só vale o que é verdade. Tudo que ainda não foi confirmado
+ * fica como "[A PREENCHER: ...]" e aparece na página como um campo tracejado,
+ * para não ir ao ar texto inventado por engano.
+ */
+export type CaseStudy = {
+  /** O argumento que este case sustenta (ex: "Sei trabalhar dentro de uma restrição real") */
+  argument: string;
+  /** Meu papel e o que eu fiz de fato */
+  role: string[];
+  /** Contexto e problema */
+  context: string;
+  /** Restrições reais e a decisão de interface que cada uma gerou */
+  constraints: { constraint: string; decision: string }[];
+  /** Alternativas que existiam e por que ficaram de fora */
+  alternatives: { option: string; why: string }[];
+  /** A decisão central, dita em voz alta, com o custo aceito */
+  decision: { chosen: string; because: string; tradeoff: string };
+  /** O que foi entregue (fato, sem adjetivo) */
+  delivered: string[];
+  /** Evidência: testes, feedback, adoção, implementação. Só o que existe */
+  evidence: string[];
+  /** O que aprendi / o que faria diferente */
+  learning: string;
+  /** Telas do case, com legenda */
+  gallery: { src: string; caption: string }[];
+};
+
 export type Project = {
+  /** Case completo (opcional): habilita o botão "Ver case" e a página própria */
+  caseStudy?: CaseStudy;
   /** Slug único, usado como id/âncora */
   slug: string;
   /** Título em destaque (esquerda) */
@@ -85,7 +117,70 @@ export const projects: Project[] = [
     description:
       "Desenhar um app de inspeção ferroviária para uso em campo: simples e legível sob sol forte, para um público mais velho, mesmo carregando muita informação técnica como coordenadas, trajetos e pontos de inspeção.",
     outcome:
-      "Como impacto, foi entregue um app com o mapa no centro: mostra sempre a via e onde o técnico está, sinaliza pendências já resolvidas ou não, e deixa registrar ocorrências e pausar ou retomar a inspeção de onde parou. Tudo pensado com foco em acessibilidade e leitura rápida.",
+      "Foi entregue um app com o mapa no centro: mostra sempre a via e onde o técnico está, sinaliza pendências já resolvidas ou não, e deixa registrar ocorrências e pausar ou retomar a inspeção de onde parou. Tudo pensado com foco em acessibilidade e leitura rápida.",
+    caseStudy: {
+      argument: "Sei trabalhar dentro de uma restrição real",
+      role: [
+        "Cuidei do alinhamento do projeto e do design do app.",
+        "Projeto criado do zero. Estávamos começando a adotar design tokens nos projetos, e este foi um dos primeiros a usá-los.",
+        "[A PREENCHER: com quem trabalhou (devs, gestor, cliente) e por quanto tempo]",
+      ],
+      context:
+        "Um app de inspeção de linhas ferroviárias, criado do zero e usado em campo pelos técnicos. Ele precisava servir a qualquer idade, principalmente aos usuários mais velhos, carregando muita informação técnica (coordenadas, trajetos e pontos de inspeção) de fácil acesso e continuando legível sob o sol.",
+      constraints: [
+        {
+          constraint: "Qualquer idade, principalmente os usuários mais velhos",
+          decision:
+            "[A PREENCHER: o que mudou na interface por causa disso — tamanho dos alvos de toque, vocabulário, quantidade de passos]",
+        },
+        {
+          constraint: "Muita informação, de acesso fácil",
+          decision:
+            "[A PREENCHER: como a informação foi priorizada — mapa no centro, o que ficou em camadas]",
+        },
+        {
+          constraint: "Uso sob o sol",
+          decision:
+            "[A PREENCHER: o que mudou na interface por causa disso — contraste, tamanho e peso de fonte]",
+        },
+        {
+          constraint: "Trabalho sem sinal (offline)",
+          decision:
+            "[A PREENCHER: como o app mostra o estado offline e o que continua funcionando]",
+        },
+      ],
+      alternatives: [
+        {
+          option: "[A PREENCHER: uma abordagem que você considerou e não seguiu]",
+          why: "[A PREENCHER: por que ficou de fora]",
+        },
+      ],
+      decision: {
+        chosen: "[A PREENCHER: a decisão central do case, em uma frase]",
+        because: "[A PREENCHER: o motivo]",
+        tradeoff: "[A PREENCHER: o que se perdeu ao escolher isso]",
+      },
+      delivered: [
+        "Mapa no centro do app, mostrando sempre a via e onde o técnico está.",
+        "Sinalização de pendências já resolvidas ou não.",
+        "Registro de ocorrências.",
+        "Pausar e retomar a inspeção de onde parou.",
+        "Design tokens aplicados no app, um dos primeiros projetos a adotá-los.",
+      ],
+      evidence: [
+        "Houve testes do app e, em geral, o feedback foi bem positivo.",
+        "[A PREENCHER: detalhes do teste — quem testou, onde e o que apareceu de específico, ou um comentário real]",
+      ],
+      learning:
+        "[A PREENCHER: o que você aprendeu ou faria diferente]",
+      gallery: [
+        { src: "/projects/trem/01-mapa.png", caption: "Mapa" },
+        { src: "/projects/trem/02-ocorrencia.png", caption: "Registro de ocorrência" },
+        { src: "/projects/trem/03-novo-elemento.png", caption: "Novo elemento" },
+        { src: "/projects/trem/04-inspecao.png", caption: "Inspeção" },
+        { src: "/projects/trem/05-gestao.png", caption: "Gestão" },
+      ],
+    },
     tags: ["Mobile", "UX/UI", "Acessibilidade"],
     bg: "#17100C",
     fg: "#F6F1E8",
@@ -129,7 +224,7 @@ export const projects: Project[] = [
     description:
       "Repensar de ponta a ponta um marketplace de caminhões e veículos pesados: um redesign completo do portal público e do backoffice, deixando busca, anúncios e a gestão das lojas mais claros e fáceis de usar.",
     outcome:
-      "Como impacto, a plataforma ganhou uma interface nova e consistente: home com busca em destaque, listagem com filtros ricos (marca, categoria, preço, câmbio e mais), páginas de veículo e de loja repaginadas e um backoffice completo para anúncios, leads, planos e equipe. Tudo apoiado por um design system que mantém a experiência coerente do público ao administrativo.",
+      "A plataforma ganhou uma interface nova e consistente: home com busca em destaque, listagem com filtros ricos (marca, categoria, preço, câmbio e mais), páginas de veículo e de loja repaginadas e um backoffice completo para anúncios, leads, planos e equipe. Tudo apoiado por um design system que mantém a experiência coerente do público ao administrativo.",
     tags: ["Web", "UX/UI", "Redesign"],
     bg: "#17100C",
     fg: "#F6F1E8",
@@ -154,7 +249,7 @@ export const projects: Project[] = [
     description:
       "Desenhar uma ferramenta para o nutricionista montar cardápios semanais para os alunos e entregar isso numa visão simples e bonita. O produto precisava funcionar no backoffice (desktop) e, principalmente, na mão do aluno, com foco mobile-first.",
     outcome:
-      "Como impacto, foi entregue um produto responsivo de ponta a ponta: um construtor de cardápio (quadro semanal por refeição) para o nutricionista e uma visão pública do plano para o aluno, com dias da semana, horários e receitas fáceis de navegar. A mesma identidade elegante se mantém do desktop ao celular.",
+      "Foi entregue um produto responsivo de ponta a ponta: um construtor de cardápio (quadro semanal por refeição) para o nutricionista e uma visão pública do plano para o aluno, com dias da semana, horários e receitas fáceis de navegar. A mesma identidade elegante se mantém do desktop ao celular.",
     tags: ["Mobile-first", "Web", "UX/UI"],
     bg: "#17100C",
     fg: "#F6F1E8",
