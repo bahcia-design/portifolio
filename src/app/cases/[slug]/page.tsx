@@ -159,12 +159,23 @@ export default async function CasePage({
           className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-6 md:-mx-12 md:px-12"
         >
           {study.gallery.map((shot) => (
-            <figure key={shot.src} className="w-[240px] shrink-0 snap-start md:w-[280px]">
+            <figure
+              key={shot.src}
+              className={
+                shot.frame === "desktop"
+                  ? "w-[85vw] max-w-[720px] shrink-0 snap-start"
+                  : "w-[240px] shrink-0 snap-start md:w-[280px]"
+              }
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={shot.src}
                 alt={`${title}: ${shot.caption}`}
-                className="block aspect-[438/950] w-full rounded-[2rem] object-cover shadow-2xl ring-1 ring-white/10"
+                className={
+                  shot.frame === "desktop"
+                    ? "block aspect-[1440/1024] w-full rounded-xl object-cover object-top shadow-2xl ring-1 ring-white/10"
+                    : "block aspect-[438/950] w-full rounded-[2rem] object-cover shadow-2xl ring-1 ring-white/10"
+                }
                 draggable={false}
               />
               <figcaption

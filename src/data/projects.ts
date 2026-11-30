@@ -24,8 +24,8 @@ export type CaseStudy = {
   evidence: string[];
   /** O que aprendi / o que faria diferente */
   learning: string;
-  /** Telas do case, com legenda */
-  gallery: { src: string; caption: string }[];
+  /** Telas do case, com legenda. `frame: "desktop"` para telas web (padrão: celular) */
+  gallery: { src: string; caption: string; frame?: "phone" | "desktop" }[];
 };
 
 export type Project = {
@@ -92,6 +92,63 @@ export const projects: Project[] = [
     subtitle: "Crédito corporativo simplificado",
     description:
       "App bancário corporativo white label: saldo, Pix, atalhos e crédito com análise rápida. Desafio: reunir muita informação financeira numa home escura, clara e escaneável.",
+    caseStudy: {
+      argument: "Sei desenhar um fluxo",
+      role: [
+        "Cuidei dos fluxos, das telas e do design system.",
+        "Trabalhei com os devs, os PMs e, em algumas reuniões, com o cliente final.",
+      ],
+      context:
+        "Um app bancário corporativo white label, com saldo, Pix, atalhos e crédito com análise rápida. O desafio era reunir muita informação financeira numa home escura que continuasse clara e escaneável.",
+      constraints: [
+        {
+          constraint: "Muita informação financeira numa home só",
+          decision:
+            "As homes são modulares e o cliente personaliza no próprio portal de configuração, então o que aparece primeiro segue a necessidade ou o pedido de cada cliente.",
+        },
+        {
+          constraint: "Produto white label",
+          decision:
+            "O design system segura as mudanças por variáveis. As variáveis base definem, por exemplo, como o radius de um componente se comporta, e cada cliente usa um tipo de variável ou de componente, o que define boa parte do layout.",
+        },
+        {
+          constraint: "Transferir dinheiro sem erro",
+          decision:
+            "[A PREENCHER: por que a revisão vem antes do PIN e como o fluxo trata erros (saldo insuficiente, PIN errado, chave inválida)]",
+        },
+      ],
+      alternatives: [
+        {
+          option: "[A PREENCHER: uma ordem ou forma do fluxo de Pix que você considerou e não seguiu]",
+          why: "[A PREENCHER: por que ficou de fora]",
+        },
+      ],
+      decision: {
+        chosen: "[A PREENCHER: a decisão central do fluxo, em uma frase]",
+        because: "[A PREENCHER: o motivo]",
+        tradeoff: "[A PREENCHER: o que se perdeu ao escolher isso]",
+      },
+      delivered: [
+        "Home com saldo, Pix, atalhos e crédito.",
+        "Fluxo de Pix em quatro passos: valor, revisão, PIN e confirmação de sucesso.",
+        "Tela de pagamento.",
+        "Homes modulares, personalizáveis pelo cliente no portal de configuração.",
+        "Design system por variáveis, para atender a clientes diferentes.",
+      ],
+      evidence: [
+        "O app foi lançado nas lojas. Por sigilo de marca e de cliente, o nome não pode ser divulgado.",
+        "O cliente ficou muito satisfeito: usava um projeto legado, que foi refeito, e o app novo melhorou o trabalho do dia a dia dele.",
+      ],
+      learning: "[A PREENCHER: o que você aprendeu ou faria diferente]",
+      gallery: [
+        { src: "/projects/globals/01-home.png", caption: "Home" },
+        { src: "/projects/globals/03-area-pix.png", caption: "Área Pix" },
+        { src: "/projects/globals/04-valor.png", caption: "1 · Valor" },
+        { src: "/projects/globals/05-revisao.png", caption: "2 · Revisão" },
+        { src: "/projects/globals/06-pin.png", caption: "3 · PIN" },
+        { src: "/projects/globals/07-sucesso.png", caption: "4 · Sucesso" },
+      ],
+    },
     tags: ["Mobile", "Fintech", "Design System"],
     bg: "#17100C",
     fg: "#F6F1E8",
@@ -123,30 +180,29 @@ export const projects: Project[] = [
       role: [
         "Cuidei do alinhamento do projeto e do design do app.",
         "Projeto criado do zero. Estávamos começando a adotar design tokens nos projetos, e este foi um dos primeiros a usá-los.",
-        "[A PREENCHER: com quem trabalhou (devs, gestor, cliente) e por quanto tempo]",
+        "Foi o primeiro projeto que ficou sob a minha responsabilidade.",
+        "Trabalhei com os devs, o gestor e o cliente, ao longo de cerca de 3 a 4 meses.",
       ],
       context:
         "Um app de inspeção de linhas ferroviárias, criado do zero e usado em campo pelos técnicos. Ele precisava servir a qualquer idade, principalmente aos usuários mais velhos, carregando muita informação técnica (coordenadas, trajetos e pontos de inspeção) de fácil acesso e continuando legível sob o sol.",
       constraints: [
         {
           constraint: "Qualquer idade, principalmente os usuários mais velhos",
-          decision:
-            "[A PREENCHER: o que mudou na interface por causa disso — tamanho dos alvos de toque, vocabulário, quantidade de passos]",
+          decision: "Mais contraste, botões maiores e fonte maior.",
         },
         {
           constraint: "Muita informação, de acesso fácil",
           decision:
-            "[A PREENCHER: como a informação foi priorizada — mapa no centro, o que ficou em camadas]",
+            "O mapa fica no centro, e as informações do trajeto aparecem em sheets sobre ele, como a distância e a quantidade de pontos já percorridos.",
         },
         {
           constraint: "Uso sob o sol",
-          decision:
-            "[A PREENCHER: o que mudou na interface por causa disso — contraste, tamanho e peso de fonte]",
+          decision: "Contraste, tamanho e peso da fonte e cores, todos ajustados para a leitura em campo.",
         },
         {
           constraint: "Trabalho sem sinal (offline)",
           decision:
-            "[A PREENCHER: como o app mostra o estado offline e o que continua funcionando]",
+            "Mapas e conteúdos são baixados antes de o trajeto começar. Sem sinal, o app segue funcionando com um algoritmo de passos e guarda os dados no aparelho; quando a conexão volta, o upload é automático. Tags na tela mostram o estado da conexão.",
         },
       ],
       alternatives: [
@@ -156,25 +212,29 @@ export const projects: Project[] = [
         },
       ],
       decision: {
-        chosen: "[A PREENCHER: a decisão central do case, em uma frase]",
-        because: "[A PREENCHER: o motivo]",
-        tradeoff: "[A PREENCHER: o que se perdeu ao escolher isso]",
+        chosen:
+          "Sheets sobre o mapa que vão mostrando a distância e a quantidade de pontos percorridos pelo técnico.",
+        because: "[A PREENCHER: por que sheets sobre o mapa, e não uma tela separada ou uma lista]",
+        tradeoff: "[A PREENCHER: o que se perdeu com isso — ex: parte do mapa fica coberta]",
       },
       delivered: [
         "Mapa no centro do app, mostrando sempre a via e onde o técnico está.",
+        "Sheets sobre o mapa com a distância e os pontos já percorridos.",
         "Sinalização de pendências já resolvidas ou não.",
         "Registro de ocorrências.",
         "Pausar e retomar a inspeção de onde parou.",
+        "Funcionamento offline, com mapas baixados antes do trajeto e upload automático quando a conexão volta.",
         "Design tokens aplicados no app, um dos primeiros projetos a adotá-los.",
       ],
       evidence: [
-        "Houve testes do app e, em geral, o feedback foi bem positivo.",
-        "[A PREENCHER: detalhes do teste — quem testou, onde e o que apareceu de específico, ou um comentário real]",
+        "O app foi testado em campo pelos usuários finais e, em geral, o feedback foi bem positivo.",
       ],
       learning:
-        "[A PREENCHER: o que você aprendeu ou faria diferente]",
+        "Foi o primeiro projeto que ficou sob a minha responsabilidade, e hoje eu mudaria muita coisa. Mesmo assim, no geral, o projeto foi muito bem.",
       gallery: [
         { src: "/projects/trem/01-mapa.png", caption: "Mapa" },
+        { src: "/projects/trem/02-mapa-sheet.png", caption: "Sheet do trajeto" },
+        { src: "/projects/trem/02-mapa-legenda.png", caption: "Sheet do trecho e legenda" },
         { src: "/projects/trem/02-ocorrencia.png", caption: "Registro de ocorrência" },
         { src: "/projects/trem/03-novo-elemento.png", caption: "Novo elemento" },
         { src: "/projects/trem/04-inspecao.png", caption: "Inspeção" },
@@ -201,6 +261,50 @@ export const projects: Project[] = [
     subtitle: "Backoffice de gestão de usuários e recebíveis",
     description:
       "Painel web (backoffice) de uma ferramenta de antecipação de recebíveis: gestão de colaboradores, empresas e recebíveis, com papéis e permissões. Desafio: densidade de dados em tabelas sem perder a leitura.",
+    caseStudy: {
+      argument: "Penso em componentes, não em telas soltas",
+      role: [
+        "[A PREENCHER: o que você fez de fato (biblioteca de componentes, telas, regras de permissão) e com quem trabalhou]",
+      ],
+      context:
+        "O backoffice web de uma ferramenta de antecipação de recebíveis: gestão de colaboradores, empresas e recebíveis, com papéis e permissões. O desafio era a densidade de dados em tabelas sem perder a leitura.",
+      constraints: [
+        {
+          constraint: "Muitos dados em tabelas",
+          decision:
+            "[A PREENCHER: como a tabela foi desenhada para continuar legível — colunas, filtros, estados, paginação]",
+        },
+        {
+          constraint: "Papéis e permissões diferentes",
+          decision:
+            "[A PREENCHER: como a interface muda conforme o papel — o que some, o que fica desabilitado]",
+        },
+      ],
+      alternatives: [
+        {
+          option: "[A PREENCHER: uma forma de montar as telas que você considerou e não seguiu (ex: telas desenhadas uma a uma)]",
+          why: "[A PREENCHER: por que ficou de fora]",
+        },
+      ],
+      decision: {
+        chosen: "[A PREENCHER: a decisão central sobre a biblioteca de componentes, em uma frase]",
+        because: "[A PREENCHER: o motivo]",
+        tradeoff: "[A PREENCHER: o que se perdeu ao escolher isso]",
+      },
+      delivered: [
+        "Gestão de colaboradores, empresas e recebíveis.",
+        "Papéis e permissões.",
+        "[A PREENCHER: quais componentes a biblioteca tinha (tabela, filtros, badges de status, modais...)]",
+      ],
+      evidence: [
+        "[A PREENCHER: o que existe de evidência — componentes reaproveitados em outras telas, tempo de entrega, uso pelo time de dev. Se não houver, esta seção sai]",
+      ],
+      learning: "[A PREENCHER: o que você aprendeu ou faria diferente]",
+      gallery: [
+        { src: "/projects/backoffice/01-cadastrados.png", caption: "Usuários cadastrados", frame: "desktop" },
+        // [A PREENCHER: mais telas — o 01-dash.png está vazio (só o menu lateral)]
+      ],
+    },
     tags: ["Web", "Backoffice", "Design System"],
     bg: "#17100C",
     fg: "#F6F1E8",
@@ -225,6 +329,47 @@ export const projects: Project[] = [
       "Repensar de ponta a ponta um marketplace de caminhões e veículos pesados: um redesign completo do portal público e do backoffice, deixando busca, anúncios e a gestão das lojas mais claros e fáceis de usar.",
     outcome:
       "A plataforma ganhou uma interface nova e consistente: home com busca em destaque, listagem com filtros ricos (marca, categoria, preço, câmbio e mais), páginas de veículo e de loja repaginadas e um backoffice completo para anúncios, leads, planos e equipe. Tudo apoiado por um design system que mantém a experiência coerente do público ao administrativo.",
+    caseStudy: {
+      argument: "Sei defender uma decisão",
+      role: [
+        "[A PREENCHER: o que você fez de fato (portal público, backoffice, design system) e com quem trabalhou]",
+      ],
+      context:
+        "Um marketplace de caminhões e veículos pesados repensado de ponta a ponta: redesign completo do portal público e do backoffice, para deixar busca, anúncios e a gestão das lojas mais claros e fáceis de usar.",
+      constraints: [
+        {
+          constraint: "[A PREENCHER: uma restrição real do projeto (prazo, legado, público que compra caminhão, regra do negócio)]",
+          decision: "[A PREENCHER: o que mudou na interface por causa dela]",
+        },
+      ],
+      alternatives: [
+        {
+          option: "[A PREENCHER: a alternativa que você descartou na decisão mais difícil do projeto]",
+          why: "[A PREENCHER: por que ficou de fora]",
+        },
+      ],
+      decision: {
+        chosen: "[A PREENCHER: a decisão mais difícil do projeto, em uma frase]",
+        because: "[A PREENCHER: o motivo e como você defendeu]",
+        tradeoff: "[A PREENCHER: o custo que foi aceito]",
+      },
+      delivered: [
+        "Home com busca em destaque.",
+        "Listagem com filtros por marca, categoria, preço, câmbio e mais.",
+        "Páginas de veículo e de loja redesenhadas.",
+        "Backoffice para anúncios, leads, planos e equipe.",
+        "Design system usado do portal público ao backoffice.",
+      ],
+      evidence: [
+        "[A PREENCHER: o que existe de evidência — redesign no ar, métrica, feedback das lojas. Se não houver, esta seção sai]",
+      ],
+      learning: "[A PREENCHER: o que você aprendeu ou faria diferente]",
+      gallery: [
+        { src: "/projects/truckhaven/01-home.png", caption: "Home", frame: "desktop" },
+        { src: "/projects/truckhaven/02-comprar.png", caption: "Comprar", frame: "desktop" },
+        { src: "/projects/truckhaven/03-vender.png", caption: "Vender", frame: "desktop" },
+      ],
+    },
     tags: ["Web", "UX/UI", "Redesign"],
     bg: "#17100C",
     fg: "#F6F1E8",
@@ -250,6 +395,50 @@ export const projects: Project[] = [
       "Desenhar uma ferramenta para o nutricionista montar cardápios semanais para os alunos e entregar isso numa visão simples e bonita. O produto precisava funcionar no backoffice (desktop) e, principalmente, na mão do aluno, com foco mobile-first.",
     outcome:
       "Foi entregue um produto responsivo de ponta a ponta: um construtor de cardápio (quadro semanal por refeição) para o nutricionista e uma visão pública do plano para o aluno, com dias da semana, horários e receitas fáceis de navegar. A mesma identidade elegante se mantém do desktop ao celular.",
+    caseStudy: {
+      argument: "Sei priorizar e cortar escopo",
+      role: [
+        "[A PREENCHER: o que você fez de fato (construtor do nutricionista, visão do aluno) e com quem trabalhou]",
+      ],
+      context:
+        "Uma ferramenta para o nutricionista montar cardápios semanais para os alunos e entregar isso numa visão simples. O produto precisava funcionar no backoffice (desktop) e, principalmente, na mão do aluno, com foco mobile-first.",
+      constraints: [
+        {
+          constraint: "O aluno usa no celular",
+          decision:
+            "[A PREENCHER: o que mudou na visão do aluno por ser mobile-first — navegação por dia, tamanho, o que ficou de fora no celular]",
+        },
+        {
+          constraint: "Dois públicos: nutricionista e aluno",
+          decision:
+            "[A PREENCHER: o que cada um vê e por que as duas visões são diferentes]",
+        },
+      ],
+      alternatives: [
+        {
+          option: "[A PREENCHER: uma funcionalidade que foi cortada ou adiada]",
+          why: "[A PREENCHER: por que saiu e o que entrou no lugar]",
+        },
+      ],
+      decision: {
+        chosen: "[A PREENCHER: o corte de escopo central, em uma frase]",
+        because: "[A PREENCHER: o motivo]",
+        tradeoff: "[A PREENCHER: o que o usuário perdeu com o corte]",
+      },
+      delivered: [
+        "Construtor de cardápio para o nutricionista, num quadro semanal por refeição.",
+        "Visão pública do plano para o aluno, com dias da semana, horários e receitas.",
+        "Produto responsivo, do desktop ao celular.",
+      ],
+      evidence: [
+        "[A PREENCHER: o que existe de evidência — produto em uso, número de alunos, feedback. Se não houver, esta seção sai]",
+      ],
+      learning: "[A PREENCHER: o que você aprendeu ou faria diferente]",
+      gallery: [
+        { src: "/projects/mealstudio/mob-01-cardapio.png", caption: "Cardápio do aluno (celular)" },
+        { src: "/projects/mealstudio/web-01-cardapio.png", caption: "Receita (web)", frame: "desktop" },
+      ],
+    },
     tags: ["Mobile-first", "Web", "UX/UI"],
     bg: "#17100C",
     fg: "#F6F1E8",
