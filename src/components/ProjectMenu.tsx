@@ -149,17 +149,7 @@ function Card({ project, index }: { project: Project; index: number }) {
             <h3 className="text-3xl leading-[1.05] md:text-4xl" style={{ fontFamily: HEAD }}>
               {project.title}
             </h3>
-            {project.caseStudy && (
-              <p className="text-sm leading-snug">
-                <span
-                  className="mr-2 text-xl"
-                  style={{ color: CLEMENTINE, fontFamily: "var(--font-brush)" }}
-                >
-                  prova:
-                </span>
-                <span className="italic opacity-90">{project.caseStudy.argument}</span>
-              </p>
-            )}
+            <p className="max-w-[40ch] text-sm leading-snug opacity-70">{project.subtitle}</p>
           </div>
           <span
             aria-hidden
@@ -175,8 +165,9 @@ function Card({ project, index }: { project: Project; index: number }) {
 }
 
 /** Vitrine de projetos: faixa horizontal de capas grandes, uma tela só, sem rolagem vertical.
- *  Arrasta com o mouse, desliza com o dedo, ou usa as setas. */
-export default function ProjectMenu() {
+ *  Arrasta com o mouse, desliza com o dedo, ou usa as setas. A roda do mouse é tratada
+ *  pelo ProjectStage, que recebe a faixa por `onStrip`. */
+export default function ProjectMenu({ onStrip }: { onStrip: (el: HTMLUListElement | null) => void }) {
   const scroller = useRef<HTMLUListElement | null>(null);
   const drag = useRef({ down: false, startX: 0, startLeft: 0, moved: false });
 
@@ -214,7 +205,7 @@ export default function ProjectMenu() {
           <h2 className="text-4xl leading-none md:text-6xl" style={{ fontFamily: HEAD }}>
             Projetos
           </h2>
-          <Chip>{projects.length} cases · cada um prova uma coisa</Chip>
+          <Chip>{projects.length} cases</Chip>
         </div>
         <div className="flex items-center gap-3">
           <span
@@ -239,7 +230,10 @@ export default function ProjectMenu() {
 
       {/* Faixa de capas */}
       <ul
-        ref={scroller}
+        ref={(el) => {
+          scroller.current = el;
+          onStrip(el);
+        }}
         className="flex min-h-0 flex-1 snap-x snap-mandatory gap-6 overflow-x-auto overflow-y-hidden md:cursor-grab md:snap-none md:active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
         style={{ paddingLeft: pad, paddingRight: pad, scrollPaddingLeft: pad, scrollbarWidth: "none" }}
         onPointerDown={(e) => {

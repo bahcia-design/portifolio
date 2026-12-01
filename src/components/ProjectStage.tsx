@@ -1,95 +1,201 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Cover from "@/components/Cover";
 import ProjectMenu from "@/components/ProjectMenu";
 import { projects } from "@/data/projects";
 
-const FADE = 450; // ms — duração de cada fase (sai / entra)
-const DELAY = 380; // ms — o conteúdo que entra espera o que sai limpar (sem ghosting)
-const EASE = "ease";
-const CYCLE = FADE + DELAY; // duração total da troca
-
-// Duas telas, sem rolagem: 0 = capa, 1 = cardápio com todos os projetos.
-const COUNT = 2;
 const BG = "#17100C";
 const FG = "#F6F1E8";
-const LABELS = ["Início", "Projetos"];
 
+const IDLE_MS = 90; // sem roda por este tempo = gesto terminou
+const GESTURE_GAP_MS = 350; // pausa que separa um gesto novo da inércia do anterior
+const WHEEL_TRAVEL = 0.35; // quanto de tela de roda abre a cortina inteira (menor = abre com menos rolagem)
+const COMMIT_AT = 0.08; // andou 8% no sentido do gesto: completa sozinha
+const FOLLOW = 0.16; // suavização: fração do caminho que a cortina anda por quadro (maior = mais "presa")
+
+/** Home em "cortina": o painel de projetos sobe por cima da capa, colado na roda ou no dedo.
+ *  progresso 0 = só a capa; 1 = painel aberto. Ao soltar, assenta no lado mais perto
+ *  (com tendência para o lado em que a pessoa estava indo). */
 export default function ProjectStage() {
-  const [active, setActive] = useState(0);
-  const activeRef = useRef(0);
-  const lockRef = useRef(false);
+  const coverRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const stripRef = useRef<HTMLUListElement | null>(null);
 
-  // Troca de tela, com trava pra ignorar a inércia do trackpad.
-  // Devolve true se de fato trocou.
-  const goTo = (index: number) => {
-    if (lockRef.current) return false;
-    const next = Math.min(Math.max(index, 0), COUNT - 1);
-    if (next === activeRef.current) return false;
-    activeRef.current = next;
-    lockRef.current = true;
-    setActive(next);
-    window.setTimeout(() => {
-      lockRef.current = false;
-    }, CYCLE + 120);
-    return true;
+  const progress = useRef(0);
+  const lastDir = useRef<1 | -1>(1);
+  const anim = useRef<number | null>(null);
+  const idle = useRef<number | null>(null);
+  const lastStripMove = useRef(0);
+  const lastWheel = useRef(0);
+  const [open, setOpen] = useState(false); // painel aberto (para foco, leitores de tela e bolinhas)
+  const setStrip = useCallback((el: HTMLUListElement | null) => {
+    stripRef.current = el;
+  }, []);
+
+  // Desenha o estado atual direto no DOM (sem re-render a cada frame).
+  const paint = useCallback(() => {
+    const p = progress.current;
+    const cover = coverRef.current;
+    const panel = panelRef.current;
+    if (cover) {
+      cover.style.transform = `scale(${1 - 0.07 * p}) translateY(${-3 * p}vh)`;
+      cover.style.filter = `brightness(${1 - 0.6 * p})`;
+    }
+    if (panel) {
+      panel.style.transform = `translateY(${(1 - p) * 100}%)`;
+      const r = 28 * (1 - p);
+      panel.style.borderTopLeftRadius = `${r}px`;
+      panel.style.borderTopRightRadius = `${r}px`;
+    }
+    setOpen((was) => (p > 0.5) !== was ? p > 0.5 : was);
+  }, []);
+
+  // A cortina sempre persegue um alvo (`goal`) com suavização exponencial:
+  // a roda e o dedo mexem o alvo, e o desenho chega lá macio, sem degraus.
+  const goal = useRef(0);
+  const run = useCallback(() => {
+    if (anim.current) return;
+    const tick = () => {
+      const diff = goal.current - progress.current;
+      if (Math.abs(diff) < 0.001) {
+        progress.current = goal.current;
+        paint();
+        anim.current = null;
+        return;
+      }
+      progress.current += diff * FOLLOW;
+      paint();
+      anim.current = requestAnimationFrame(tick);
+    };
+    anim.current = requestAnimationFrame(tick);
+  }, [paint]);
+
+  const stop = () => {
+    if (anim.current) cancelAnimationFrame(anim.current);
+    anim.current = null;
   };
 
+  const animateTo = useCallback(
+    (target: 0 | 1) => {
+      goal.current = target;
+      run();
+    },
+    [run],
+  );
+
+  /** Move o alvo da cortina por uma fração da tela. */
+  const nudge = useCallback(
+    (fraction: number) => {
+      if (fraction !== 0) lastDir.current = fraction > 0 ? 1 : -1;
+      goal.current = Math.min(1, Math.max(0, goal.current + fraction));
+      run();
+    },
+    [run],
+  );
+
+  const settle = useCallback(() => {
+    const g = goal.current;
+    if (g === 0 || g === 1) return;
+    // Um empurrãozinho no sentido do gesto já basta para completar.
+    const target = lastDir.current === 1 ? (g > COMMIT_AT ? 1 : 0) : g < 1 - COMMIT_AT ? 0 : 1;
+    animateTo(target);
+  }, [animateTo]);
+
   useEffect(() => {
-    const step = (dir: 1 | -1) => goTo(activeRef.current + dir);
+    const scheduleSettle = () => {
+      if (idle.current) window.clearTimeout(idle.current);
+      idle.current = window.setTimeout(settle, IDLE_MS);
+    };
 
     const onWheel = (e: WheelEvent) => {
-      // Gesto horizontal (trackpad) é da faixa de projetos, não troca de tela.
-      if (Math.abs(e.deltaY) < 8 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      step(e.deltaY > 0 ? 1 : -1);
+      const now = performance.now();
+      const newGesture = now - lastWheel.current > GESTURE_GAP_MS;
+      lastWheel.current = now;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 1) return;
+      e.preventDefault();
+
+      const strip = stripRef.current;
+
+      // Painel aberto: a roda anda a faixa; no início dela, um gesto NOVO para cima desce a cortina.
+      if (goal.current === 1 && progress.current > 0.97 && strip) {
+        const atStart = strip.scrollLeft <= 0;
+        if (delta > 0 || !atStart) {
+          strip.scrollLeft += delta;
+          lastStripMove.current = now;
+          return;
+        }
+        if (!newGesture && now - lastStripMove.current < GESTURE_GAP_MS) return;
+      }
+
+      // Só o eixo vertical mexe a cortina.
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      nudge(e.deltaY / (window.innerHeight * WHEEL_TRAVEL));
+      scheduleSettle();
     };
 
     const onKey = (e: KeyboardEvent) => {
       const down = ["ArrowDown", "PageDown", " "].includes(e.key);
       const up = ["ArrowUp", "PageUp"].includes(e.key);
       if (!down && !up) return;
-      // Espaço em botão/link continua sendo clique.
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (e.key === " " && (tag === "A" || tag === "BUTTON")) return;
-      if (step(down ? 1 : -1)) e.preventDefault();
+      if (e.key === " " && (tag === "A" || tag === "BUTTON")) return; // espaço em botão = clique
+      e.preventDefault();
+      lastDir.current = down ? 1 : -1;
+      animateTo(down ? 1 : 0);
     };
 
-    let touchStartX = 0;
-    let touchStartY = 0;
+    // Toque: arrastar na vertical puxa a cortina junto com o dedo.
+    let startX = 0;
+    let startY = 0;
+    let lastY = 0;
+    let axis: "x" | "y" | null = null;
     const onTouchStart = (e: TouchEvent) => {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
+      goal.current = progress.current; // "pega" a cortina onde ela está
+      startX = e.touches[0].clientX;
+      startY = lastY = e.touches[0].clientY;
+      axis = null;
     };
-    const onTouchEnd = (e: TouchEvent) => {
-      const dy = touchStartY - e.changedTouches[0].clientY;
-      const dx = touchStartX - e.changedTouches[0].clientX;
-      // Só troca de tela em gesto mais vertical que horizontal.
-      if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) step(dy > 0 ? 1 : -1);
+    const onTouchMove = (e: TouchEvent) => {
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      if (!axis) {
+        if (Math.abs(x - startX) < 6 && Math.abs(y - startY) < 6) return;
+        axis = Math.abs(y - startY) > Math.abs(x - startX) ? "y" : "x";
+      }
+      if (axis !== "y") return; // horizontal = a faixa rola sozinha
+      e.preventDefault();
+      nudge((lastY - y) / window.innerHeight);
+      lastY = y;
+    };
+    const onTouchEnd = () => {
+      if (axis === "y") settle();
+      axis = null;
     };
 
-    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
     window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
+      if (idle.current) window.clearTimeout(idle.current);
+      stop();
     };
-  }, []);
+  }, [animateTo, nudge, settle]);
 
-  // Voltando de um case (/#projetos ou /#slug), abre direto no cardápio.
+  // Voltando de um case (/#projetos ou /#slug), abre direto com o painel aberto.
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    if (hash !== "projetos" && !projects.some((p) => p.slug === hash)) return;
-    const id = window.requestAnimationFrame(() => {
-      activeRef.current = 1;
-      setActive(1);
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, []);
+    progress.current = goal.current = hash === "projetos" || projects.some((p) => p.slug === hash) ? 1 : 0;
+    paint();
+  }, [paint]);
 
   // Trava o scroll da página (some a barra de scroll).
   useEffect(() => {
@@ -101,43 +207,43 @@ export default function ProjectStage() {
   }, []);
 
   return (
-    <div
-      className="fixed inset-0 overflow-hidden"
-      style={{ backgroundColor: BG, color: FG }}
-    >
-      {Array.from({ length: COUNT }, (_, i) => {
-        const isActive = i === active;
-        return (
-          <div
-            key={i}
-            className="absolute inset-0 flex items-center"
-            style={{
-              opacity: isActive ? 1 : 0,
-              transition: `opacity ${FADE}ms ${EASE}`,
-              transitionDelay: isActive ? `${DELAY}ms` : "0ms",
-              pointerEvents: isActive ? "auto" : "none",
-            }}
-            aria-hidden={!isActive}
-            inert={!isActive}
-          >
-            {i === 0 ? (
-              <Cover projects={projects} onOpen={() => goTo(1)} />
-            ) : (
-              <ProjectMenu />
-            )}
-          </div>
-        );
-      })}
+    <div className="fixed inset-0 overflow-hidden" style={{ backgroundColor: "#0b0806", color: FG }}>
+      {/* Capa: fica parada atrás, encolhendo e escurecendo enquanto a cortina sobe */}
+      <div
+        ref={coverRef}
+        className="absolute inset-0 flex origin-top items-center will-change-transform"
+        style={{ backgroundColor: BG }}
+        aria-hidden={open}
+        inert={open}
+      >
+        <Cover projects={projects} onOpen={() => animateTo(1)} />
+      </div>
 
-      {/* Bolinhas de navegação (capa + cardápio) */}
+      {/* Cortina: painel de projetos */}
+      <div
+        ref={panelRef}
+        className="absolute inset-0 flex items-center overflow-hidden border-t will-change-transform"
+        style={{
+          backgroundColor: BG,
+          borderColor: `${FG}1F`,
+          transform: "translateY(100%)",
+          boxShadow: "0 -30px 80px rgba(0,0,0,0.55)",
+        }}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <ProjectMenu onStrip={setStrip} />
+      </div>
+
+      {/* Bolinhas: capa / projetos */}
       <nav className="fixed right-6 top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-3">
-        {Array.from({ length: COUNT }, (_, i) => {
-          const isActive = i === active;
+        {(["Início", "Projetos"] as const).map((label, i) => {
+          const isActive = (i === 1) === open;
           return (
             <button
-              key={i}
-              onClick={() => goTo(i)}
-              aria-label={`Ir para ${LABELS[i]}`}
+              key={label}
+              onClick={() => animateTo(i as 0 | 1)}
+              aria-label={`Ir para ${label}`}
               aria-current={isActive}
               className="rounded-full transition-all duration-300"
               style={{
