@@ -20,7 +20,6 @@ export default function ProjectStage() {
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const lockRef = useRef(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
 
   // Troca de tela, com trava pra ignorar a inércia do trackpad.
   // Devolve true se de fato trocou.
@@ -38,15 +37,11 @@ export default function ProjectStage() {
   };
 
   useEffect(() => {
-    // Voltar da cápsula do cardápio só vale se o painel (mobile) estiver no topo.
-    const menuAtTop = () => (menuRef.current?.scrollTop ?? 0) <= 0;
-    const step = (dir: 1 | -1) => {
-      if (dir === -1 && activeRef.current === 1 && !menuAtTop()) return false;
-      return goTo(activeRef.current + dir);
-    };
+    const step = (dir: 1 | -1) => goTo(activeRef.current + dir);
 
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 8) return;
+      // Gesto horizontal (trackpad) é da faixa de projetos, não troca de tela.
+      if (Math.abs(e.deltaY) < 8 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       step(e.deltaY > 0 ? 1 : -1);
     };
 
@@ -60,13 +55,17 @@ export default function ProjectStage() {
       if (step(down ? 1 : -1)) e.preventDefault();
     };
 
+    let touchStartX = 0;
     let touchStartY = 0;
     const onTouchStart = (e: TouchEvent) => {
+      touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     };
     const onTouchEnd = (e: TouchEvent) => {
       const dy = touchStartY - e.changedTouches[0].clientY;
-      if (Math.abs(dy) > 40) step(dy > 0 ? 1 : -1);
+      const dx = touchStartX - e.changedTouches[0].clientX;
+      // Só troca de tela em gesto mais vertical que horizontal.
+      if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) step(dy > 0 ? 1 : -1);
     };
 
     window.addEventListener("wheel", onWheel, { passive: true });
@@ -124,7 +123,7 @@ export default function ProjectStage() {
             {i === 0 ? (
               <Cover projects={projects} onOpen={() => goTo(1)} />
             ) : (
-              <ProjectMenu scrollRef={menuRef} />
+              <ProjectMenu />
             )}
           </div>
         );
