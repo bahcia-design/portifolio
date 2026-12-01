@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { profile } from "@/data/profile";
@@ -113,12 +112,14 @@ export default async function CasePage({
         style={{ backgroundColor: `${BG}E6`, borderColor: `${CREAM}1F` }}
       >
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4 md:px-12">
-          <Link
-            href={`/#${slug}`}
+          {/* <a> comum de propósito: a vitrine lê o #projetos ao carregar a página. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
+            href="/#projetos"
             className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 transition-opacity hover:opacity-100"
           >
             ← Todos os projetos
-          </Link>
+          </a>
           <p className="text-xs uppercase tracking-[0.18em] opacity-60" style={{ fontFamily: MONO }}>
             {profile.name}
           </p>
@@ -287,13 +288,14 @@ export default async function CasePage({
 
       <footer className="border-t" style={{ borderColor: `${CREAM}1F` }}>
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-10 md:px-12">
-          <Link
-            href={`/#${slug}`}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
+            href="/#projetos"
             className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-wider"
             style={{ color: CLEMENTINE }}
           >
             ← Voltar aos projetos
-          </Link>
+          </a>
           <ul className="flex flex-wrap items-center gap-1">
             {profile.socials.map((s) => (
               <li key={s.label}>

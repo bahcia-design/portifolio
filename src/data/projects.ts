@@ -264,7 +264,8 @@ export const projects: Project[] = [
     caseStudy: {
       argument: "Penso em componentes, não em telas soltas",
       role: [
-        "[A PREENCHER: o que você fez de fato (biblioteca de componentes, telas, regras de permissão) e com quem trabalhou]",
+        "O projeto começou no Figma, com a biblioteca de componentes do shadcn, e depois passou para uma interface AI-first.",
+        "[A PREENCHER: o que você fez de fato (telas, componentes, regras de permissão) e com quem trabalhou]",
       ],
       context:
         "O backoffice web de uma ferramenta de antecipação de recebíveis: gestão de colaboradores, empresas e recebíveis, com papéis e permissões. O desafio era a densidade de dados em tabelas sem perder a leitura.",
@@ -272,7 +273,7 @@ export const projects: Project[] = [
         {
           constraint: "Muitos dados em tabelas",
           decision:
-            "[A PREENCHER: como a tabela foi desenhada para continuar legível — colunas, filtros, estados, paginação]",
+            "Reduzi ao máximo a quantidade de dados em tela, para a pessoa escanear rápido, achar o que precisa sem sobrecarga de informação e sem se perder. Na lista de usuários, por exemplo: busca por nome ou e-mail, ordenação por cargo e paginação.",
         },
         {
           constraint: "Papéis e permissões diferentes",
@@ -282,22 +283,26 @@ export const projects: Project[] = [
       ],
       alternatives: [
         {
-          option: "[A PREENCHER: uma forma de montar as telas que você considerou e não seguiu (ex: telas desenhadas uma a uma)]",
-          why: "[A PREENCHER: por que ficou de fora]",
+          option: "Desenhar tela por tela.",
+          why: "o projeto era muito grande, e montar com componentes trazia mais facilidade e padronização.",
+        },
+        {
+          option: "Criar um design system próprio.",
+          why: "foi considerado, mas, pela necessidade do projeto, ficou para as próximas versões.",
         },
       ],
       decision: {
-        chosen: "[A PREENCHER: a decisão central sobre a biblioteca de componentes, em uma frase]",
-        because: "[A PREENCHER: o motivo]",
-        tradeoff: "[A PREENCHER: o que se perdeu ao escolher isso]",
+        chosen: "Montar as telas com componentes padronizados, em vez de desenhar cada tela do zero.",
+        because: "O projeto era muito grande, e os componentes davam facilidade e padronização.",
+        tradeoff: "O design system próprio ficou para as próximas versões.",
       },
       delivered: [
         "Gestão de colaboradores, empresas e recebíveis.",
         "Papéis e permissões.",
-        "[A PREENCHER: quais componentes a biblioteca tinha (tabela, filtros, badges de status, modais...)]",
+        "Telas montadas com componentes padronizados. Na lista de usuários aparecem: barra lateral de navegação, cabeçalho com avatar, abas, campo de busca, botão primário, tabela com ordenação por coluna, avatares com iniciais, badges de cargo, menu de ações por linha e paginação com contador de registros.",
       ],
       evidence: [
-        "[A PREENCHER: o que existe de evidência — componentes reaproveitados em outras telas, tempo de entrega, uso pelo time de dev. Se não houver, esta seção sai]",
+        "A parte de interface ficou completa em 1 ano, num projeto que provavelmente levaria anos.",
       ],
       learning: "[A PREENCHER: o que você aprendeu ou faria diferente]",
       gallery: [
@@ -332,14 +337,24 @@ export const projects: Project[] = [
     caseStudy: {
       argument: "Sei defender uma decisão",
       role: [
-        "[A PREENCHER: o que você fez de fato (portal público, backoffice, design system) e com quem trabalhou]",
+        "Fiz parte do processo todo, do portal público ao backoffice.",
+        "Este projeto também foi feito no modelo AI-first.",
+        "[A PREENCHER: com quem trabalhou (devs, PMs, cliente) e por quanto tempo]",
       ],
       context:
         "Um marketplace de caminhões e veículos pesados repensado de ponta a ponta: redesign completo do portal público e do backoffice, para deixar busca, anúncios e a gestão das lojas mais claros e fáceis de usar.",
       constraints: [
         {
-          constraint: "[A PREENCHER: uma restrição real do projeto (prazo, legado, público que compra caminhão, regra do negócio)]",
-          decision: "[A PREENCHER: o que mudou na interface por causa dela]",
+          constraint: "Deixar a plataforma abrangente o suficiente",
+          decision: "[A PREENCHER: o que você fez na interface para isso — o que entrou e o que ficou de fora]",
+        },
+        {
+          constraint: "Integração com o Algolia",
+          decision: "[A PREENCHER: o que essa integração mudou na busca e nos filtros da interface]",
+        },
+        {
+          constraint: "A plataforma precisava ser atrativa para os anúncios",
+          decision: "[A PREENCHER: o que você fez para atrair quem anuncia (ex: página do anúncio, da loja, destaque)]",
         },
       ],
       alternatives: [
@@ -349,7 +364,7 @@ export const projects: Project[] = [
         },
       ],
       decision: {
-        chosen: "[A PREENCHER: a decisão mais difícil do projeto, em uma frase]",
+        chosen: "[A PREENCHER: a decisão que você tomou diante desses desafios (abrangência, Algolia, atrair anúncios), em uma frase]",
         because: "[A PREENCHER: o motivo e como você defendeu]",
         tradeoff: "[A PREENCHER: o custo que foi aceito]",
       },
@@ -357,7 +372,7 @@ export const projects: Project[] = [
         "Home com busca em destaque.",
         "Listagem com filtros por marca, categoria, preço, câmbio e mais.",
         "Páginas de veículo e de loja redesenhadas.",
-        "Backoffice para anúncios, leads, planos e equipe.",
+        "Backoffice para anúncios, leads, planos e equipe, com acesso por tipo de usuário, do administrador da plataforma aos vendedores.",
         "Design system usado do portal público ao backoffice.",
       ],
       evidence: [
