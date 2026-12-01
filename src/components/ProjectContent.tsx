@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Project } from "@/data/projects";
 import AppDemo from "@/components/AppDemo";
 import Carousel from "@/components/Carousel";
@@ -42,6 +43,8 @@ function CaseSection({
  *  O fundo e o posicionamento ficam por conta do ProjectStage. */
 export default function ProjectContent({ project }: { project: Project }) {
   const {
+    slug,
+    caseStudy,
     title,
     subtitle,
     description,
@@ -102,10 +105,21 @@ export default function ProjectContent({ project }: { project: Project }) {
               className="text-xs font-bold uppercase tracking-wider"
               style={{ color: accent }}
             >
-              Solução e impacto
+              Entrega
             </p>
             <p className="text-sm leading-relaxed opacity-80">{outcome}</p>
           </div>
+        )}
+
+        {caseStudy && (
+          <Link
+            href={`/cases/${slug}`}
+            className="group mt-2 inline-flex w-fit items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-semibold uppercase tracking-wider transition-transform hover:-translate-y-0.5"
+            style={{ borderColor: accent, color: accent }}
+          >
+            Ver case
+            <span className="transition-transform group-hover:translate-x-1">→</span>
+          </Link>
         )}
 
         {(solution || impact) && (
