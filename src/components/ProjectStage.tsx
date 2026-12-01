@@ -1,56 +1,63 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { projects } from "@/data/projects";
-import ProjectContent from "@/components/ProjectContent";
 import Cover from "@/components/Cover";
-import Sidebar from "@/components/Sidebar";
+import ProjectMenu from "@/components/ProjectMenu";
+import { projects } from "@/data/projects";
 
 const FADE = 450; // ms — duração de cada fase (sai / entra)
 const DELAY = 380; // ms — o conteúdo que entra espera o que sai limpar (sem ghosting)
-const MOVE = 0; // sem deslize — troca no lugar (fade puro, nada "descendo")
 const EASE = "ease";
 const CYCLE = FADE + DELAY; // duração total da troca
 
-// Seção 0 = capa; seções 1..N = projetos.
-const COVER = { bg: "#17100C", fg: "#F6F1E8" };
-const sectionBg = (i: number) => (i === 0 ? COVER.bg : projects[i - 1].bg);
-const sectionFg = (i: number) => (i === 0 ? COVER.fg : projects[i - 1].fg);
-const sectionLabel = (i: number) => (i === 0 ? "Início" : projects[i - 1].title);
+// Duas telas, sem rolagem: 0 = capa, 1 = cardápio com todos os projetos.
+const COUNT = 2;
+const BG = "#17100C";
+const FG = "#F6F1E8";
+const LABELS = ["Início", "Projetos"];
 
 export default function ProjectStage() {
-  const count = projects.length + 1; // capa + projetos
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const lockRef = useRef(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  // Troca de tela, com trava pra ignorar a inércia do trackpad.
+  // Devolve true se de fato trocou.
+  const goTo = (index: number) => {
+    if (lockRef.current) return false;
+    const next = Math.min(Math.max(index, 0), COUNT - 1);
+    if (next === activeRef.current) return false;
+    activeRef.current = next;
+    lockRef.current = true;
+    setActive(next);
+    window.setTimeout(() => {
+      lockRef.current = false;
+    }, CYCLE + 120);
+    return true;
+  };
 
   useEffect(() => {
-    // Avança/volta 1 slide, com trava pra ignorar a inércia do trackpad.
-    const trigger = (dir: 1 | -1) => {
-      if (lockRef.current) return;
-      const next = Math.min(Math.max(activeRef.current + dir, 0), count - 1);
-      if (next === activeRef.current) return;
-      activeRef.current = next;
-      lockRef.current = true;
-      setActive(next);
-      window.setTimeout(() => {
-        lockRef.current = false;
-      }, CYCLE + 120);
+    // Voltar da cápsula do cardápio só vale se o painel (mobile) estiver no topo.
+    const menuAtTop = () => (menuRef.current?.scrollTop ?? 0) <= 0;
+    const step = (dir: 1 | -1) => {
+      if (dir === -1 && activeRef.current === 1 && !menuAtTop()) return false;
+      return goTo(activeRef.current + dir);
     };
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 8) return;
-      trigger(e.deltaY > 0 ? 1 : -1);
+      step(e.deltaY > 0 ? 1 : -1);
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (["ArrowDown", "PageDown", " "].includes(e.key)) {
-        e.preventDefault();
-        trigger(1);
-      } else if (["ArrowUp", "PageUp"].includes(e.key)) {
-        e.preventDefault();
-        trigger(-1);
-      }
+      const down = ["ArrowDown", "PageDown", " "].includes(e.key);
+      const up = ["ArrowUp", "PageUp"].includes(e.key);
+      if (!down && !up) return;
+      // Espaço em botão/link continua sendo clique.
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.key === " " && (tag === "A" || tag === "BUTTON")) return;
+      if (step(down ? 1 : -1)) e.preventDefault();
     };
 
     let touchStartY = 0;
@@ -59,7 +66,7 @@ export default function ProjectStage() {
     };
     const onTouchEnd = (e: TouchEvent) => {
       const dy = touchStartY - e.changedTouches[0].clientY;
-      if (Math.abs(dy) > 40) trigger(dy > 0 ? 1 : -1);
+      if (Math.abs(dy) > 40) step(dy > 0 ? 1 : -1);
     };
 
     window.addEventListener("wheel", onWheel, { passive: true });
@@ -72,15 +79,15 @@ export default function ProjectStage() {
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchend", onTouchEnd);
     };
-  }, [count]);
+  }, []);
 
-  // Voltando de um case (/#slug), abre direto no projeto de onde a pessoa veio.
+  // Voltando de um case (/#projetos ou /#slug), abre direto no cardápio.
   useEffect(() => {
-    const i = projects.findIndex((p) => p.slug === window.location.hash.slice(1));
-    if (i < 0) return;
+    const hash = window.location.hash.slice(1);
+    if (hash !== "projetos" && !projects.some((p) => p.slug === hash)) return;
     const id = window.requestAnimationFrame(() => {
-      activeRef.current = i + 1;
-      setActive(i + 1);
+      activeRef.current = 1;
+      setActive(1);
     });
     return () => window.cancelAnimationFrame(id);
   }, []);
@@ -94,74 +101,50 @@ export default function ProjectStage() {
     };
   }, []);
 
-  // Pula direto pra uma seção (índice do projeto, ou bolinhas de navegação).
-  const goTo = (index: number) => {
-    if (lockRef.current) return;
-    const next = Math.min(Math.max(index, 0), count - 1);
-    if (next === activeRef.current) return;
-    activeRef.current = next;
-    lockRef.current = true;
-    setActive(next);
-    window.setTimeout(() => {
-      lockRef.current = false;
-    }, CYCLE + 120);
-  };
-
   return (
-    // Fundo = o "frame" que fica PARADO no lugar, só recolore suave.
     <div
       className="fixed inset-0 overflow-hidden"
-      style={{
-        backgroundColor: sectionBg(active),
-        transition: `background-color ${CYCLE}ms ${EASE}`,
-      }}
+      style={{ backgroundColor: BG, color: FG }}
     >
-      {Array.from({ length: count }, (_, i) => {
-        const rel = i - active; // 0 = ativo, <0 = já passou (acima), >0 = próximo (abaixo)
-        const dir = Math.max(-1, Math.min(1, rel)); // direção do deslize
-        const isActive = rel === 0;
+      {Array.from({ length: COUNT }, (_, i) => {
+        const isActive = i === active;
         return (
           <div
             key={i}
-            className="absolute inset-0 flex items-center will-change-transform"
+            className="absolute inset-0 flex items-center"
             style={{
-              color: sectionFg(i),
               opacity: isActive ? 1 : 0,
-              transform: `translateY(${isActive ? 0 : dir * MOVE}px)`,
-              transition: `opacity ${FADE}ms ${EASE}, transform ${FADE}ms ${EASE}`,
+              transition: `opacity ${FADE}ms ${EASE}`,
               transitionDelay: isActive ? `${DELAY}ms` : "0ms",
               pointerEvents: isActive ? "auto" : "none",
             }}
             aria-hidden={!isActive}
+            inert={!isActive}
           >
             {i === 0 ? (
-              <Cover projects={projects} onOpen={goTo} />
+              <Cover projects={projects} onOpen={() => goTo(1)} />
             ) : (
-              <ProjectContent project={projects[i - 1]} />
+              <ProjectMenu scrollRef={menuRef} />
             )}
           </div>
         );
       })}
 
-      {/* Barra lateral fixa (socials) — só nos projetos; a capa tem os seus */}
-      {active > 0 && <Sidebar fg={projects[active - 1].fg} />}
-
-      {/* Bolinhas de navegação (capa + projetos) */}
+      {/* Bolinhas de navegação (capa + cardápio) */}
       <nav className="fixed right-6 top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-3">
-        {Array.from({ length: count }, (_, i) => {
+        {Array.from({ length: COUNT }, (_, i) => {
           const isActive = i === active;
-          const fg = sectionFg(active);
           return (
             <button
               key={i}
               onClick={() => goTo(i)}
-              aria-label={`Ir para ${sectionLabel(i)}`}
+              aria-label={`Ir para ${LABELS[i]}`}
               aria-current={isActive}
               className="rounded-full transition-all duration-300"
               style={{
                 width: 8,
                 height: isActive ? 24 : 8,
-                backgroundColor: isActive ? fg : `${fg}59`,
+                backgroundColor: isActive ? FG : `${FG}59`,
               }}
             />
           );
