@@ -68,6 +68,13 @@ export default function Cover({ onOpen }: { onOpen: (i: number) => void; project
             Ver projetos
             <span className="transition-transform group-hover:translate-x-1">→</span>
           </button>
+          <a
+            href="/sobre"
+            className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold uppercase tracking-wider transition-colors hover:bg-white/10"
+            style={{ borderColor: `${CREAM}40`, color: CREAM }}
+          >
+            Sobre mim
+          </a>
           <ul className="hidden items-center gap-1 sm:flex">
             {profile.socials.map((s) => (
               <li key={s.label}>

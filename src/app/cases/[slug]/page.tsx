@@ -204,6 +204,14 @@ export default async function CasePage({
             ← Voltar aos projetos
           </a>
           <ul className="flex flex-wrap items-center gap-1">
+            <li>
+              <a
+                href="/sobre"
+                className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium opacity-70 transition-opacity hover:opacity-100"
+              >
+                Sobre
+              </a>
+            </li>
             {profile.socials.map((s) => (
               <li key={s.label}>
                 <a
