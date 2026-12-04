@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-  Geist,
   Geist_Mono,
   Cabin,
   Roboto,
@@ -26,17 +25,12 @@ const brush = Nanum_Brush_Script({
   weight: ["400"],
 });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
-// Fontes do app bancário (simulação)
+// Cabin: texto padrão do site (e do app bancário simulado)
 const cabin = Cabin({
   variable: "--font-cabin",
   subsets: ["latin"],
@@ -70,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${cabin.variable} ${roboto.variable} ${robotoMono.variable} ${inter.variable} ${instrument.variable} ${brush.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${cabin.variable} ${roboto.variable} ${robotoMono.variable} ${inter.variable} ${instrument.variable} ${brush.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
