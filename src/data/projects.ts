@@ -11,6 +11,12 @@ export type Project = {
   sector?: string;
   /** Cliente final (opcional) */
   client?: string;
+  /** Ano ou período do projeto (ex: "2025") */
+  year?: string;
+  /** Papel no projeto (ex: "UI/UX") */
+  role?: string;
+  /** "O que eu fiz": módulos/decisões com rótulo + descrição */
+  contribution?: { label: string; text: string }[];
   /** Desafio(s) — problema */
   challenge?: string[];
   /** Solução(ões) */
@@ -58,22 +64,33 @@ export const projects: Project[] = [
     slug: "banco-white-label",
     title: "Banco white label",
     subtitle: "Crédito corporativo simplificado",
+    sector: "Fintech",
+    year: "2025",
+    role: "UI/UX",
     description:
-      "App bancário corporativo white label: saldo, Pix, atalhos e crédito com análise rápida. Desafio: reunir muita informação financeira numa home escura, clara e escaneável.",
+      "App bancário corporativo white label: uma base que recebe a identidade de diferentes instituições, reunindo saldo, Pix, cartões, crédito e análise. O desafio foi organizar muita informação financeira densa de forma clara e escaneável, num layout que troca de marca sem quebrar.",
+    contribution: [
+      { label: "Dashboard principal", text: "saldo consolidado, atalhos inteligentes e transações recentes, desenhado para decisão rápida." },
+      { label: "Central Pix", text: "transferências instantâneas, QR Code dinâmico, chaves e favoritos, com compliance BACEN no fluxo." },
+      { label: "Comprovantes", text: "confirmação visual completa, com dados da transação, trilha de auditoria e compartilhamento seguro." },
+      { label: "Extrato inteligente", text: "histórico com filtros avançados, categorização automática e exportação para conciliação." },
+      { label: "Customização total", text: "marca, jornadas, UX, fluxos e regras de negócio personalizáveis: uma interface modular montada conforme cada cliente." },
+    ],
+    outcome:
+      "Uma base modular e personalizável que acelera a criação de novos parceiros: a interface se adapta à marca e à necessidade de cada cliente, encurtando o tempo de colocar um novo banco no ar.",
     tags: ["Mobile", "Fintech", "Design System"],
     bg: "#17100C",
     fg: "#F6F1E8",
     accent: "#2DD4BF",
     carousel: {
       images: [
-        "/projects/globals/01-home.png",
-        "/projects/globals/02-menu.png",
-        "/projects/globals/03-area-pix.png",
-        "/projects/globals/04-valor.png",
-        "/projects/globals/05-revisao.png",
-        "/projects/globals/06-pin.png",
-        "/projects/globals/07-sucesso.png",
-        "/projects/globals/08-pagar.png",
+        "/projects/banco-white-label/01-home.png",
+        "/projects/banco-white-label/02-menu.png",
+        "/projects/banco-white-label/03-area-pix.png",
+        "/projects/banco-white-label/04-extrato.png",
+        "/projects/banco-white-label/05-revisao-pix.png",
+        "/projects/banco-white-label/06-comprovante.png",
+        "/projects/banco-white-label/07-contestacao-med.png",
       ],
     },
   },
@@ -92,11 +109,14 @@ export const projects: Project[] = [
     accent: "#3B82F6",
     carousel: {
       images: [
-        "/projects/trem/01-mapa.png",
-        "/projects/trem/02-ocorrencia.png",
-        "/projects/trem/03-novo-elemento.png",
-        "/projects/trem/04-inspecao.png",
-        "/projects/trem/05-gestao.png",
+        "/projects/inspecao-trem/01-ocorrencias-ativas.png",
+        "/projects/inspecao-trem/02-mapa-campo.png",
+        "/projects/inspecao-trem/03-mapa-pausar-inspecao.png",
+        "/projects/inspecao-trem/04-detalhe-bueiro.png",
+        "/projects/inspecao-trem/05-nova-ocorrencia.png",
+        "/projects/inspecao-trem/06-tutorial-bussola.png",
+        "/projects/inspecao-trem/07-toast-offline.png",
+        "/projects/inspecao-trem/08-novo-elemento.png",
       ],
     },
   },
@@ -111,13 +131,15 @@ export const projects: Project[] = [
     fg: "#F6F1E8",
     accent: "#2DD4BF",
     desktop: {
-      src: "/projects/backoffice/01-cadastrados.png",
-      alt: "Backoffice · gestão de usuários",
+      src: "/projects/lince/01-dashboard.png",
+      alt: "Antecipação de recebíveis · dashboard e pipeline de crédito",
     },
     carousel: {
       images: [
-        "/projects/backoffice/01-cadastrados.png",
-        "/projects/backoffice/01-dash.png",
+        "/projects/lince/01-dashboard.png",
+        "/projects/lince/02-recebiveis.png",
+        "/projects/lince/03-kanban.png",
+        "/projects/lince/04-assinatura-ccb.png",
       ],
     },
   },
@@ -160,8 +182,8 @@ export const projects: Project[] = [
     fg: "#F6F1E8",
     accent: "#E0A458",
     responsive: {
-      web: "/projects/mealstudio/web-01-cardapio.png",
-      mobile: "/projects/mealstudio/mob-01-cardapio.png",
+      web: "/projects/mealstudio-new/02-web-cardapio-aluno.png",
+      mobile: "/projects/mealstudio-new/01-mobile-cardapio-aluno.png",
       alt: "Plataforma de nutrição · cardápio semanal do aluno",
     },
   },

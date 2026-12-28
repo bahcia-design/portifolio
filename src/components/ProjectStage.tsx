@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { projects } from "@/data/projects";
 import ProjectContent from "@/components/ProjectContent";
 import Cover from "@/components/Cover";
+import ProjectGrid from "@/components/ProjectGrid";
 import Sidebar from "@/components/Sidebar";
 
 const FADE = 450; // ms — duração de cada fase (sai / entra)
@@ -12,14 +13,18 @@ const MOVE = 0; // sem deslize — troca no lugar (fade puro, nada "descendo")
 const EASE = "ease";
 const CYCLE = FADE + DELAY; // duração total da troca
 
-// Seção 0 = capa; seções 1..N = projetos.
+// Seção 0 = capa; seção 1 = grid de projetos; seções 2..N = cases.
 const COVER = { bg: "#17100C", fg: "#F6F1E8" };
-const sectionBg = (i: number) => (i === 0 ? COVER.bg : projects[i - 1].bg);
-const sectionFg = (i: number) => (i === 0 ? COVER.fg : projects[i - 1].fg);
-const sectionLabel = (i: number) => (i === 0 ? "Início" : projects[i - 1].title);
+const OFFSET = 2; // índice do primeiro case
+const sectionBg = (i: number) =>
+  i < OFFSET ? COVER.bg : projects[i - OFFSET].bg;
+const sectionFg = (i: number) =>
+  i < OFFSET ? COVER.fg : projects[i - OFFSET].fg;
+const sectionLabel = (i: number) =>
+  i === 0 ? "Início" : i === 1 ? "Projetos" : projects[i - OFFSET].title;
 
 export default function ProjectStage() {
-  const count = projects.length + 1; // capa + projetos
+  const count = projects.length + 2; // capa + grid + cases
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const lockRef = useRef(false);
@@ -40,7 +45,23 @@ export default function ProjectStage() {
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 8) return;
-      trigger(e.deltaY > 0 ? 1 : -1);
+      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
+      // Se a roda está sobre uma área de texto rolável que ainda pode rolar
+      // nessa direção, deixa rolar e não troca de slide.
+      let el = e.target as HTMLElement | null;
+      while (el && el !== document.body) {
+        if (el.scrollHeight - el.clientHeight > 4) {
+          const oy = getComputedStyle(el).overflowY;
+          if (oy === "auto" || oy === "scroll") {
+            const atTop = el.scrollTop <= 0;
+            const atBottom =
+              el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            if ((dir > 0 && !atBottom) || (dir < 0 && !atTop)) return;
+          }
+        }
+        el = el.parentElement;
+      }
+      trigger(dir);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -125,15 +146,17 @@ export default function ProjectStage() {
           >
             {i === 0 ? (
               <Cover projects={projects} onOpen={goTo} />
+            ) : i === 1 ? (
+              <ProjectGrid projects={projects} onOpen={goTo} />
             ) : (
-              <ProjectContent project={projects[i - 1]} />
+              <ProjectContent project={projects[i - OFFSET]} />
             )}
           </div>
         );
       })}
 
-      {/* Barra lateral fixa (socials) — só nos projetos; a capa tem os seus */}
-      {active > 0 && <Sidebar fg={projects[active - 1].fg} />}
+      {/* Barra lateral fixa (socials) — só nos cases; capa e grid têm o seu */}
+      {active >= OFFSET && <Sidebar fg={sectionFg(active)} />}
 
       {/* Bolinhas de navegação (capa + projetos) */}
       <nav className="fixed right-6 top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-3">

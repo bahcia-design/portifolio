@@ -50,6 +50,9 @@ export default function ProjectContent({ project }: { project: Project }) {
     accent,
     sector,
     client,
+    year,
+    role,
+    contribution,
     solution,
     impact,
     outcome,
@@ -65,9 +68,9 @@ export default function ProjectContent({ project }: { project: Project }) {
     <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-24 md:grid-cols-2 md:px-12">
       {/* Esquerda: texto (rola internamente se for longo) */}
       <div className="flex max-h-[76vh] max-w-md flex-col gap-4 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {(sector || client) && (
+        {(sector || year || role || client) && (
           <p className="font-[family-name:var(--font-roboto-mono)] text-xs uppercase tracking-[0.18em] opacity-60">
-            {[sector, client].filter(Boolean).join(" · ")}
+            {[sector, year, role, client].filter(Boolean).join(" · ")}
           </p>
         )}
 
@@ -96,37 +99,80 @@ export default function ProjectContent({ project }: { project: Project }) {
           <p className="text-sm leading-relaxed opacity-70">{description}</p>
         )}
 
-        {outcome && (
-          <div className="flex flex-col gap-2">
-            <p
-              className="text-xs font-bold uppercase tracking-wider"
-              style={{ color: accent }}
-            >
-              Solução e impacto
-            </p>
-            <p className="text-sm leading-relaxed opacity-80">{outcome}</p>
-          </div>
-        )}
+        {contribution ? (
+          <>
+            <div className="flex flex-col gap-2.5">
+              <p
+                className="text-xs font-bold uppercase tracking-wider"
+                style={{ color: accent }}
+              >
+                O que eu fiz
+              </p>
+              <ul className="flex flex-col gap-2">
+                {contribution.map((c, i) => (
+                  <li key={i} className="flex gap-2 text-sm leading-snug">
+                    <span
+                      className="mt-[7px] size-1 shrink-0 rounded-full"
+                      style={{ backgroundColor: accent }}
+                    />
+                    <span>
+                      <span className="font-semibold" style={{ color: fg }}>
+                        {c.label}
+                      </span>
+                      <span className="opacity-70"> — {c.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-        {(solution || impact) && (
-          <div className="grid grid-cols-2 gap-6">
-            {solution && (
-              <CaseSection
-                label="Solução"
-                items={solution}
-                accent={accent}
-                fg={fg}
-              />
+            {outcome && (
+              <div className="flex flex-col gap-2">
+                <p
+                  className="text-xs font-bold uppercase tracking-wider"
+                  style={{ color: accent }}
+                >
+                  Resultado
+                </p>
+                <p className="text-sm leading-relaxed opacity-80">{outcome}</p>
+              </div>
             )}
-            {impact && (
-              <CaseSection
-                label="Impacto"
-                items={impact}
-                accent={accent}
-                fg={fg}
-              />
+          </>
+        ) : (
+          <>
+            {outcome && (
+              <div className="flex flex-col gap-2">
+                <p
+                  className="text-xs font-bold uppercase tracking-wider"
+                  style={{ color: accent }}
+                >
+                  Solução e impacto
+                </p>
+                <p className="text-sm leading-relaxed opacity-80">{outcome}</p>
+              </div>
             )}
-          </div>
+
+            {(solution || impact) && (
+              <div className="grid grid-cols-2 gap-6">
+                {solution && (
+                  <CaseSection
+                    label="Solução"
+                    items={solution}
+                    accent={accent}
+                    fg={fg}
+                  />
+                )}
+                {impact && (
+                  <CaseSection
+                    label="Impacto"
+                    items={impact}
+                    accent={accent}
+                    fg={fg}
+                  />
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
 
