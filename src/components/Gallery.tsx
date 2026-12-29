@@ -8,37 +8,54 @@ const CONTROL =
   "absolute inline-flex size-12 items-center justify-center rounded-full border border-white/25 bg-black/60 text-xl text-white hover:bg-black";
 
 /** Grade de peças. O clique amplia na própria página, com setas (e ← → Esc no teclado). */
-export default function Gallery({ pieces, className }: { pieces: Piece[]; className: string }) {
+export default function Gallery({
+  pieces,
+  screens = [],
+  className,
+}: {
+  pieces: Piece[];
+  screens?: Piece[];
+  className: string;
+}) {
   const dialog = useRef<HTMLDialogElement | null>(null);
   const [index, setIndex] = useState<number | null>(null);
-  const current = index === null ? null : pieces[index];
-  const many = pieces.length > 1;
+  const all = [...pieces, ...screens]; // as setas passam por tudo
+  const current = index === null ? null : all[index];
+  const many = all.length > 1;
 
   const open = (i: number) => {
     setIndex(i);
     dialog.current?.showModal();
   };
   const step = (dir: 1 | -1) =>
-    setIndex((i) => (i === null ? i : (i + dir + pieces.length) % pieces.length));
+    setIndex((i) => (i === null ? i : (i + dir + all.length) % all.length));
   const close = () => dialog.current?.close();
 
   return (
     <>
       <ul className={className}>
-        {pieces.map((p, i) => (
-          <li key={p.src}>
-            <button type="button" onClick={() => open(i)} aria-label={`Ampliar: ${p.alt}`} className="block w-full cursor-zoom-in">
-              <SmartImage
-                src={p.src}
-                alt={p.alt}
-                width={p.w}
-                height={p.h}
-                sizes="(min-width: 768px) 560px, 100vw"
-                className="h-auto w-full rounded-lg"
-              />
-            </button>
-          </li>
-        ))}
+        {all.map((p, i) => {
+          const phone = i >= pieces.length;
+          return (
+            // Com telas de celular na grade, cada peça grande ocupa o lugar de duas telas.
+            <li key={p.src} className={screens.length && !phone ? "col-span-2" : undefined}>
+              <button type="button" onClick={() => open(i)} aria-label={`Ampliar: ${p.alt}`} className="block w-full cursor-zoom-in">
+                <SmartImage
+                  src={p.src}
+                  alt={p.alt}
+                  width={p.w}
+                  height={p.h}
+                  sizes={phone ? "(min-width: 768px) 260px, 50vw" : "(min-width: 768px) 560px, 100vw"}
+                  className={
+                    phone
+                      ? "aspect-[438/950] h-auto w-full rounded-2xl object-cover object-top"
+                      : "h-auto w-full rounded-lg"
+                  }
+                />
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       <dialog
@@ -80,7 +97,7 @@ export default function Gallery({ pieces, className }: { pieces: Piece[]; classN
                   →
                 </button>
                 <p aria-live="polite" className="absolute bottom-4 left-1/2 -translate-x-1/2 text-sm text-white/80">
-                  {index! + 1} / {pieces.length}
+                  {index! + 1} / {all.length}
                 </p>
               </>
             )}

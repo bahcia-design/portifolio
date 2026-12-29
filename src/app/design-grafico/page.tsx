@@ -43,7 +43,12 @@ function Work({ work }: { work: GraphicWork }) {
       </div>
       <Gallery
         pieces={work.pieces}
-        className={`grid items-start gap-4 ${single ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"} ${tall ? "max-w-sm" : ""}`}
+        screens={work.screens}
+        className={
+          work.screens
+            ? "grid grid-cols-2 items-start gap-4 sm:grid-cols-4"
+            : `grid items-start gap-4 ${single ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"} ${tall ? "max-w-sm" : ""}`
+        }
       />
     </section>
   );
