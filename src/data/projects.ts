@@ -85,9 +85,14 @@ export const projects: Project[] = [
     carousel: {
       images: [
         "/projects/banco-white-label/01-home.png",
+        "/projects/banco-white-label/08-minimal-home.png",
+        "/projects/banco-white-label/09-minimal-credito.png",
         "/projects/banco-white-label/02-menu.png",
+        "/projects/banco-white-label/10-minimal-menu.png",
         "/projects/banco-white-label/03-area-pix.png",
+        "/projects/banco-white-label/11-minimal-pix.png",
         "/projects/banco-white-label/04-extrato.png",
+        "/projects/banco-white-label/12-minimal-extrato.png",
         "/projects/banco-white-label/05-revisao-pix.png",
         "/projects/banco-white-label/06-comprovante.png",
         "/projects/banco-white-label/07-contestacao-med.png",
@@ -131,15 +136,16 @@ export const projects: Project[] = [
     fg: "#F6F1E8",
     accent: "#2DD4BF",
     desktop: {
-      src: "/projects/lince/01-dashboard.png",
-      alt: "Antecipação de recebíveis · dashboard e pipeline de crédito",
+      src: "/projects/lince/02-dashboard.png",
+      alt: "Antecipação de recebíveis · login, dashboard e pipeline de crédito",
     },
     carousel: {
       images: [
-        "/projects/lince/01-dashboard.png",
-        "/projects/lince/02-recebiveis.png",
-        "/projects/lince/03-kanban.png",
-        "/projects/lince/04-assinatura-ccb.png",
+        "/projects/lince/01-login.png",
+        "/projects/lince/02-dashboard.png",
+        "/projects/lince/03-recebiveis.png",
+        "/projects/lince/04-kanban.png",
+        "/projects/lince/05-assinatura-ccb.png",
       ],
     },
   },
@@ -163,8 +169,12 @@ export const projects: Project[] = [
     carousel: {
       images: [
         "/projects/truckhaven/01-home.png",
-        "/projects/truckhaven/02-comprar.png",
-        "/projects/truckhaven/03-vender.png",
+        "/projects/truckhaven/04-recomendados.png",
+        "/projects/truckhaven/05-comprar-filtros.png",
+        "/projects/truckhaven/06-detalhe-veiculo.png",
+        "/projects/truckhaven/07-pagina-loja.png",
+        "/projects/truckhaven/08-planos-anunciar.png",
+        "/projects/truckhaven/09-sobre.png",
       ],
     },
   },
