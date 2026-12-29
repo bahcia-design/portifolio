@@ -9,6 +9,8 @@ import {
   Nanum_Brush_Script,
 } from "next/font/google";
 import "./globals.css";
+import { profile, SITE_URL } from "@/data/profile";
+import { projects } from "@/data/projects";
 
 // Display editorial (capa / títulos)
 const instrument = Instrument_Serif({
@@ -56,16 +58,27 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio",
-  description: "Personal portfolio",
+  metadataBase: new URL(SITE_URL),
+  title: `${profile.name} · ${profile.role}`,
+  description: profile.tagline,
+  openGraph: { type: "website", locale: "pt_BR", siteName: profile.name },
+  twitter: { card: "summary_large_image" },
 };
+
+/* Roda antes do primeiro quadro: quem volta para /#projetos não vê a capa piscar. */
+const HASHES = ["projetos", "design", ...projects.map((p) => p.slug)].join("|");
+const OPEN_PANEL = `if(location.pathname==="/"){var m=location.hash.match(/^#(${HASHES})$/);if(m)document.documentElement.dataset.painel=m[1]}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
+      suppressHydrationWarning
       className={`${geistMono.variable} ${cabin.variable} ${roboto.variable} ${robotoMono.variable} ${inter.variable} ${instrument.variable} ${brush.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: OPEN_PANEL }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

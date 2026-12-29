@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import CallToAction from "@/components/CallToAction";
+import Gallery from "@/components/Gallery";
+import PageTransition from "@/components/PageTransition";
 import { graphicWorks, workId, type GraphicWork } from "@/data/graphic";
 import { profile } from "@/data/profile";
 
@@ -11,9 +15,10 @@ const MONO = "var(--font-roboto-mono)";
 export const metadata: Metadata = {
   title: `Design gráfico · ${profile.name}`,
   description: "Projetos de design gráfico: sinalização, marca, anúncios, folder, fotografia e 3D.",
+  alternates: { canonical: "/design-grafico" },
 };
 
-/** Texto à esquerda, peças à direita. As imagens aparecem inteiras, sem corte. */
+/** Texto à esquerda, peças à direita. As imagens aparecem inteiras, sem corte, e ampliam no clique. */
 function Work({ work }: { work: GraphicWork }) {
   const single = work.pieces.length === 1;
   const tall = single && work.pieces[0].h > work.pieces[0].w;
@@ -36,33 +41,26 @@ function Work({ work }: { work: GraphicWork }) {
           </p>
         )}
       </div>
-      <ul className={`grid items-start gap-4 ${single ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"} ${tall ? "max-w-sm" : ""}`}>
-        {work.pieces.map((p) => (
-          <li key={p.src}>
-            <a href={p.src} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar: ${p.alt}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt={p.alt} width={p.w} height={p.h} loading="lazy" className="h-auto w-full rounded-lg" />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Gallery
+        pieces={work.pieces}
+        className={`grid items-start gap-4 ${single ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"} ${tall ? "max-w-sm" : ""}`}
+      />
     </section>
   );
 }
 
 export default function GraphicDesignPage() {
   return (
+    <PageTransition>
     <div className="min-h-screen" style={{ backgroundColor: BG, color: CREAM }}>
       <header className="border-b" style={{ borderColor: `${CREAM}1F` }}>
         <div className="mx-auto flex max-w-[88rem] items-center justify-between px-6 py-4 md:px-10 lg:px-16">
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 hover:opacity-100">
+          <Link href="/" transitionTypes={["desce"]} className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 hover:opacity-100">
             ← Início
-          </a>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/#projetos" className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 hover:opacity-100">
+          </Link>
+          <Link href="/#projetos" transitionTypes={["desce"]} className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 hover:opacity-100">
             Ver cases →
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -75,7 +73,9 @@ export default function GraphicDesignPage() {
         {graphicWorks.map((w) => (
           <Work key={w.title} work={w} />
         ))}
+        <CallToAction />
       </main>
     </div>
+    </PageTransition>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import SmartImage from "@/components/SmartImage";
 import { projects, type Project } from "@/data/projects";
 
 // Mesma paleta e tipografia do resto do site (Espresso · Oat Milk · Clementine).
@@ -76,8 +77,7 @@ function Frame({ shot }: { shot: Shot }) {
         className="absolute aspect-[438/950] overflow-hidden rounded-[11%/5%] border-[5px] border-[#0b0b0c] bg-[#0b0b0c]"
         style={common}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={shot.src} alt="" className="size-full object-cover object-top" draggable={false} />
+        <SmartImage src={shot.src} alt="" fill sizes="220px" loading="eager" className="object-cover object-top" draggable={false} />
       </div>
     );
   }
@@ -88,11 +88,14 @@ function Frame({ shot }: { shot: Shot }) {
         <span className="size-1.5 rounded-full bg-[#c9c6bf]" />
         <span className="size-1.5 rounded-full bg-[#c9c6bf]" />
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <SmartImage
         src={shot.src}
         alt=""
-        className="block aspect-[1440/1024] w-full object-cover object-top"
+        width={1440}
+        height={1024}
+        sizes="(min-width: 768px) 640px, 90vw"
+        loading="eager"
+        className="block aspect-[1440/1024] h-auto w-full object-cover object-top"
         draggable={false}
       />
     </div>
@@ -117,6 +120,7 @@ function Card({ project, index }: { project: Project; index: number }) {
       <Link
         href={project.caseStudy ? `/cases/${project.slug}` : `/#${project.slug}`}
         className="group flex h-full flex-col gap-4 outline-offset-4"
+        transitionTypes={["sobe"]}
         draggable={false}
       >
         {/* Capa montada */}

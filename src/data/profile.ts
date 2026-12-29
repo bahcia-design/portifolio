@@ -1,3 +1,6 @@
+/** Endereço oficial (usado na prévia do link, no sitemap e no robots.txt). */
+export const SITE_URL = "https://www.barbara-cia.design";
+
 /** Perfil da barra lateral fixa (edite estes campos livremente). */
 export const profile = {
   // TODO: ajuste nome/cargo/tagline como quiser

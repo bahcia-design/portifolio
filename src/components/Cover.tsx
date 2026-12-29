@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { profile } from "@/data/profile";
 import type { Project } from "@/data/projects";
 
@@ -68,13 +69,14 @@ export default function Cover({ onOpen }: { onOpen: (i: number) => void; project
             Ver projetos
             <span className="transition-transform group-hover:translate-x-1">→</span>
           </button>
-          <a
+          <Link
             href="/sobre"
+            transitionTypes={["sobe"]}
             className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold uppercase tracking-wider transition-colors hover:bg-white/10"
             style={{ borderColor: `${CREAM}40`, color: CREAM }}
           >
             Sobre mim
-          </a>
+          </Link>
           <ul className="hidden items-center gap-1 sm:flex">
             {profile.socials.map((s) => (
               <li key={s.label}>
