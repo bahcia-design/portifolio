@@ -49,3 +49,6 @@ brag-output/
 # Next.js auto-generated agent rules
 /AGENTS.md
 /CLAUDE.md
+
+# relatórios do Lighthouse
+.lighthouseci/

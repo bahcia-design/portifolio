@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import CallToAction from "@/components/CallToAction";
+import PageTransition from "@/components/PageTransition";
 import { about, type TimelineItem } from "@/data/about";
 import { profile } from "@/data/profile";
 
@@ -13,6 +16,7 @@ const BRUSH = "var(--font-brush)";
 export const metadata: Metadata = {
   title: `Sobre · ${profile.name}`,
   description: about.intro[0],
+  alternates: { canonical: "/sobre" },
 };
 
 /* ---------- datas ---------- */
@@ -89,20 +93,20 @@ export default function AboutPage() {
   );
 
   return (
+    <PageTransition>
     <div className="min-h-screen" style={{ backgroundColor: BG, color: CREAM }}>
       <header className="border-b" style={{ borderColor: `${CREAM}1F` }}>
         <div className="mx-auto flex max-w-[88rem] items-center justify-between px-6 py-4 md:px-10 lg:px-16">
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 hover:opacity-100">
+          <Link href="/" transitionTypes={["desce"]} className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 hover:opacity-100">
             ← Início
-          </a>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a
+          </Link>
+          <Link
             href="/#projetos"
+            transitionTypes={["desce"]}
             className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 hover:opacity-100"
           >
             Ver projetos →
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -164,6 +168,11 @@ export default function AboutPage() {
           </ol>
         </section>
       </main>
+
+      <div className="mx-auto max-w-[88rem] px-6 pb-4 md:px-10 lg:px-16">
+        <CallToAction />
+      </div>
     </div>
+    </PageTransition>
   );
 }

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import CallToAction from "@/components/CallToAction";
+import PageTransition from "@/components/PageTransition";
+import SmartImage from "@/components/SmartImage";
 import type { Chapter, Shot } from "@/data/cases";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
@@ -29,6 +33,7 @@ export async function generateMetadata({
   return {
     title: `${project.title} · ${profile.name}`,
     description: project.subtitle,
+    alternates: { canonical: `/cases/${slug}` },
   };
 }
 
@@ -60,16 +65,18 @@ function ShotFigure({ shot, title }: { shot: Shot; title: string }) {
   const desktop = shot.frame === "desktop" || shot.frame === "wide";
   return (
     <figure>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <SmartImage
         src={shot.src}
         alt={`${title}: ${shot.caption}`}
+        width={shot.frame === "wide" ? 1600 : desktop ? 1440 : 438}
+        height={shot.frame === "wide" ? 1000 : desktop ? 1024 : 950}
+        sizes={desktop ? "(min-width: 768px) 560px, 100vw" : "(min-width: 768px) 280px, 50vw"}
         className={
           shot.frame === "wide"
-            ? "block aspect-[16/10] w-full rounded-xl object-cover object-top shadow-2xl ring-1 ring-white/10"
+            ? "block aspect-[16/10] h-auto w-full rounded-xl object-cover object-top shadow-2xl ring-1 ring-white/10"
             : desktop
-            ? "block aspect-[1440/1024] w-full rounded-xl object-cover object-top shadow-2xl ring-1 ring-white/10"
-            : "block aspect-[438/950] w-full rounded-[1.75rem] object-cover object-top shadow-2xl ring-1 ring-white/10"
+            ? "block aspect-[1440/1024] h-auto w-full rounded-xl object-cover object-top shadow-2xl ring-1 ring-white/10"
+            : "block aspect-[438/950] h-auto w-full rounded-[1.75rem] object-cover object-top shadow-2xl ring-1 ring-white/10"
         }
         draggable={false}
       />
@@ -154,6 +161,7 @@ export default async function CasePage({
   const { title, subtitle, sector, tags } = project;
 
   return (
+    <PageTransition>
     <div className="min-h-screen" style={{ backgroundColor: BG, color: CREAM }}>
       {/* Topo */}
       <header
@@ -161,14 +169,13 @@ export default async function CasePage({
         style={{ backgroundColor: `${BG}E6`, borderColor: `${CREAM}1F` }}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 md:px-12">
-          {/* <a> comum de propósito: a vitrine lê o #projetos ao carregar a página. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a
+          <Link
             href="/#projetos"
+            transitionTypes={["desce"]}
             className="inline-flex min-h-11 items-center text-sm font-medium opacity-80 transition-opacity hover:opacity-100"
           >
             ← Todos os projetos
-          </a>
+          </Link>
           <p className="text-xs uppercase tracking-[0.18em] opacity-60" style={{ fontFamily: MONO }}>
             {profile.name}
           </p>
@@ -195,24 +202,29 @@ export default async function CasePage({
         </div>
       </main>
 
+      <div className="mx-auto max-w-6xl px-6 md:px-12">
+        <CallToAction />
+      </div>
+
       <footer className="border-t" style={{ borderColor: `${CREAM}1F` }}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 md:px-12">
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a
+          <Link
             href="/#projetos"
+            transitionTypes={["desce"]}
             className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-wider"
             style={{ color: CLEMENTINE }}
           >
             ← Voltar aos projetos
-          </a>
+          </Link>
           <ul className="flex flex-wrap items-center gap-1">
             <li>
-              <a
+              <Link
                 href="/sobre"
+                transitionTypes={["sobe"]}
                 className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium opacity-70 transition-opacity hover:opacity-100"
               >
                 Sobre
-              </a>
+              </Link>
             </li>
             {profile.socials.map((s) => (
               <li key={s.label}>
@@ -230,5 +242,6 @@ export default async function CasePage({
         </div>
       </footer>
     </div>
+    </PageTransition>
   );
 }

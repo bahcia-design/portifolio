@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Cover from "@/components/Cover";
 import GraphicSection from "@/components/GraphicSection";
 import ProjectMenu from "@/components/ProjectMenu";
@@ -217,11 +217,13 @@ export default function ProjectStage() {
   }, [animateTo, nudge, settle, showGraphic]);
 
   // Voltando de um case (/#projetos ou /#slug), abre direto com o painel aberto.
-  useEffect(() => {
+  // Antes do primeiro quadro, para a capa não piscar.
+  useLayoutEffect(() => {
     const hash = window.location.hash.slice(1);
     const openPanel = hash === "projetos" || hash === "design" || projects.some((p) => p.slug === hash);
     progress.current = goal.current = openPanel ? 1 : 0;
     paint();
+    delete document.documentElement.dataset.painel; // o script do layout já pode soltar
     const sheet = sheetRef.current;
     if (hash === "design" && sheet) sheet.scrollTop = sheet.clientHeight;
   }, [paint]);
@@ -251,6 +253,7 @@ export default function ProjectStage() {
       {/* Cortina: painel de projetos */}
       <div
         ref={panelRef}
+        data-cortina
         className="absolute inset-0 overflow-hidden border-t will-change-transform"
         style={{
           backgroundColor: BG,
@@ -266,7 +269,7 @@ export default function ProjectStage() {
           className="h-full w-full overflow-y-auto [scrollbar-width:none]"
           onScroll={(e) => setBelow(e.currentTarget.scrollTop > e.currentTarget.clientHeight / 2)}
         >
-          <div className="flex h-full items-center">
+          <div data-cases className="flex h-full items-center">
             <ProjectMenu onStrip={setStrip} onGraphic={() => showGraphic(true)} />
           </div>
           <GraphicSection />

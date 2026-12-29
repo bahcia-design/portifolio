@@ -1,3 +1,6 @@
+import Link from "next/link";
+import CallToAction from "@/components/CallToAction";
+import SmartImage from "@/components/SmartImage";
 import { graphicWorks, workId } from "@/data/graphic";
 
 const HEAD = "var(--font-instrument)";
@@ -15,26 +18,27 @@ export default function GraphicSection() {
         <h2 id="titulo-design" className="text-4xl leading-none md:text-6xl" style={{ fontFamily: HEAD }}>
           Design <span className="italic" style={{ color: CLEMENTINE }}>gráfico</span>
         </h2>
-        <a
+        <Link
           href="/design-grafico"
+          transitionTypes={["sobe"]}
           className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 opacity-80 hover:opacity-100"
         >
           Ver tudo →
-        </a>
+        </Link>
       </div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-5">
         {graphicWorks.map((w) => {
           const cover = w.pieces[w.cover ?? 0];
           return (
             <li key={w.title}>
-              <a href={`/design-grafico#${workId(w)}`} className="group flex flex-col gap-2">
-                <span className="block aspect-[4/3] overflow-hidden rounded-lg">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+              <Link href={`/design-grafico#${workId(w)}`} transitionTypes={["sobe"]} className="group flex flex-col gap-2">
+                <span className="relative block aspect-[4/3] overflow-hidden rounded-lg">
+                  <SmartImage
                     src={cover.src}
                     alt=""
-                    loading="lazy"
-                    className="size-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                    fill
+                    sizes="(min-width: 768px) 220px, 50vw"
+                    className=" object-cover object-top transition-transform duration-300 group-hover:scale-105"
                   />
                 </span>
                 <span className="text-xl leading-tight" style={{ fontFamily: HEAD }}>
@@ -43,11 +47,12 @@ export default function GraphicSection() {
                 <span className="text-[10px] uppercase tracking-[0.16em] opacity-60" style={{ fontFamily: MONO }}>
                   {w.meta.split(" · ")[0]}
                 </span>
-              </a>
+              </Link>
             </li>
           );
         })}
       </ul>
+      <CallToAction />
     </section>
   );
 }
