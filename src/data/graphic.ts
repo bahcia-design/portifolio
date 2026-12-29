@@ -8,8 +8,10 @@ export type GraphicWork = {
   title: string;
   meta: string;
   text?: string;
-  /** Qual peça vira a miniatura na home (padrão: a primeira). */
-  cover?: number;
+  /** Imagem da miniatura na home, quando a primeira peça não é a melhor. */
+  thumb?: string;
+  /** Telas de celular, mostradas lado a lado. */
+  screens?: Piece[];
   pieces: Piece[];
 };
 
@@ -32,7 +34,7 @@ export const graphicWorks: GraphicWork[] = [
   },
   {
     title: "FEI, app de gestão financeira",
-    cover: 5,
+    thumb: "/design/fei-telas-1.webp",
     meta: "UX/UI e identidade · Figma · Trabalho em grupo",
     text: "Facilidade em Economizar e Investir: app de finanças pessoais, da pesquisa (80 respostas e 9 entrevistas) ao protótipo de alta fidelidade. O teste de usabilidade com 25 pessoas levou, entre outros ajustes, a uma aba de acessibilidade.",
     pieces: [
@@ -40,9 +42,20 @@ export const graphicWorks: GraphicWork[] = [
       img("fei-logo-processo", "Rascunhos e variações do logo", 1600, 900),
       img("fei-guia", "Guia de estilos: cores e tipografia", 1600, 900),
       img("fei-rabiscos", "Rabiscoframes das primeiras telas", 1600, 900),
-      img("fei-onboarding", "Telas de abertura do app", 1341, 1601),
-      img("fei-telas-1", "Telas de início e gastos", 1601, 1096),
-      img("fei-telas-2", "Telas de metas, mapa e conteúdos", 1361, 1601),
+    ],
+    screens: [
+      img("fei-abertura", "Tela de abertura com o logo", 487, 1102),
+      img("fei-boas-vindas-1", "Boas-vindas: lugares com preços acessíveis", 578, 1279),
+      img("fei-boas-vindas-2", "Boas-vindas: conectar contas e cartões", 573, 1279),
+      img("fei-boas-vindas-3", "Boas-vindas: planos e metas", 573, 1279),
+      img("fei-inicio", "Início: saldo, contas e despesas", 697, 1555),
+      img("fei-extrato", "Extrato mensal", 680, 1555),
+      img("fei-gastos", "Gráfico de gastos", 680, 1555),
+      img("fei-cofrinho", "Cofrinho: metas de economia", 720, 1573),
+      img("fei-busca", "Busca de funções", 720, 1584),
+      img("fei-recomendacoes", "Recomendações de lugares no mapa", 548, 1961),
+      img("fei-educacao", "Conteúdos de educação financeira", 665, 1491),
+      img("fei-menu", "Menu do perfil", 662, 1495),
     ],
   },
   {

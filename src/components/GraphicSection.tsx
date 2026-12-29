@@ -28,13 +28,13 @@ export default function GraphicSection() {
       </div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-5">
         {graphicWorks.map((w) => {
-          const cover = w.pieces[w.cover ?? 0];
+          const cover = w.thumb ?? w.pieces[0].src;
           return (
             <li key={w.title}>
               <Link href={`/design-grafico#${workId(w)}`} transitionTypes={["sobe"]} className="group flex flex-col gap-2">
                 <span className="relative block aspect-[4/3] overflow-hidden rounded-lg">
                   <SmartImage
-                    src={cover.src}
+                    src={cover}
                     alt=""
                     fill
                     sizes="(min-width: 768px) 220px, 50vw"
