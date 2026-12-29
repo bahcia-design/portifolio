@@ -26,24 +26,24 @@ type CoverSpec = { bg: string; shots: Shot[] };
 /** Capas montadas com as telas reais de cada projeto, sobre um fundo de cor. */
 const COVERS: Record<string, CoverSpec> = {
   "banco-white-label": {
-    bg: "#0F4A45",
+    bg: "#5E141B",
     shots: [
-      { src: "/projects/globals/01-home.png", kind: "phone", x: 5, y: 16, w: 29, rot: -4 },
-      { src: "/projects/globals/05-revisao.png", kind: "phone", x: 35.5, y: 6, w: 29 },
-      { src: "/projects/globals/07-sucesso.png", kind: "phone", x: 66, y: 18, w: 29, rot: 4 },
+      { src: "/projects/banco-white-label/01-home.png", kind: "phone", x: 5, y: 16, w: 29, rot: -4 },
+      { src: "/projects/banco-white-label/08-minimal-home.png", kind: "phone", x: 35.5, y: 6, w: 29 },
+      { src: "/projects/banco-white-label/06-comprovante.png", kind: "phone", x: 66, y: 18, w: 29, rot: 4 },
     ],
   },
   "inspecao-trem": {
     bg: "#1E3F8F",
     shots: [
-      { src: "/projects/trem/02-mapa-sheet.png", kind: "phone", x: 12, y: 12, w: 36, rot: -3 },
-      { src: "/projects/trem/01-mapa.png", kind: "phone", x: 50, y: 24, w: 36, rot: 3 },
+      { src: "/projects/inspecao-trem/03-mapa-pausar-inspecao.png", kind: "phone", x: 12, y: 12, w: 36, rot: -3 },
+      { src: "/projects/inspecao-trem/02-mapa-campo.png", kind: "phone", x: 50, y: 24, w: 36, rot: 3 },
     ],
   },
   "antecipacao-recebiveis": {
     bg: "#BFE6DE",
     shots: [
-      { src: "/projects/backoffice/01-cadastrados.png", kind: "browser", x: 9, y: 13, w: 118 },
+      { src: "/projects/lince/02-dashboard.png", kind: "browser", x: 9, y: 13, w: 118 },
     ],
   },
   "marketplace-veiculos-pesados": {
@@ -56,8 +56,8 @@ const COVERS: Record<string, CoverSpec> = {
   "plataforma-nutricao": {
     bg: "#E9C58F",
     shots: [
-      { src: "/projects/mealstudio/web-01-cardapio.png", kind: "browser", x: 6, y: 12, w: 76 },
-      { src: "/projects/mealstudio/mob-01-cardapio.png", kind: "phone", x: 62, y: 30, w: 26, rot: 3 },
+      { src: "/projects/mealstudio-new/03-backoffice-receitas.png", kind: "browser", x: 6, y: 12, w: 76 },
+      { src: "/projects/mealstudio-new/01-mobile-cardapio-aluno.png", kind: "phone", x: 62, y: 30, w: 26, rot: 3 },
     ],
   },
 };
@@ -167,7 +167,13 @@ function Card({ project, index }: { project: Project; index: number }) {
 /** Vitrine de projetos: faixa horizontal de capas grandes, uma tela só, sem rolagem vertical.
  *  Arrasta com o mouse, desliza com o dedo, ou usa as setas. A roda do mouse é tratada
  *  pelo ProjectStage, que recebe a faixa por `onStrip`. */
-export default function ProjectMenu({ onStrip }: { onStrip: (el: HTMLUListElement | null) => void }) {
+export default function ProjectMenu({
+  onStrip,
+  onGraphic,
+}: {
+  onStrip: (el: HTMLUListElement | null) => void;
+  onGraphic: () => void;
+}) {
   const scroller = useRef<HTMLUListElement | null>(null);
   const drag = useRef({ down: false, startX: 0, startLeft: 0, moved: false });
 
@@ -206,6 +212,13 @@ export default function ProjectMenu({ onStrip }: { onStrip: (el: HTMLUListElemen
             Projetos
           </h2>
           <Chip>{projects.length} cases</Chip>
+          <button
+            type="button"
+            onClick={onGraphic}
+            className="ml-2 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 opacity-80 hover:opacity-100"
+          >
+            Design gráfico ↓
+          </button>
         </div>
         <div className="flex items-center gap-3">
           <span
