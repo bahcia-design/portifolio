@@ -57,7 +57,7 @@ function Paragraph({ text }: { text: string }) {
 
 /** Uma tela com legenda: celular ou janela de navegador. */
 function ShotFigure({ shot, title }: { shot: Shot; title: string }) {
-  const desktop = shot.frame === "desktop";
+  const desktop = shot.frame === "desktop" || shot.frame === "wide";
   return (
     <figure>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -65,9 +65,11 @@ function ShotFigure({ shot, title }: { shot: Shot; title: string }) {
         src={shot.src}
         alt={`${title}: ${shot.caption}`}
         className={
-          desktop
+          shot.frame === "wide"
+            ? "block aspect-[16/10] w-full rounded-xl object-cover object-top shadow-2xl ring-1 ring-white/10"
+            : desktop
             ? "block aspect-[1440/1024] w-full rounded-xl object-cover object-top shadow-2xl ring-1 ring-white/10"
-            : "block aspect-[438/950] w-full rounded-[1.75rem] object-cover shadow-2xl ring-1 ring-white/10"
+            : "block aspect-[438/950] w-full rounded-[1.75rem] object-cover object-top shadow-2xl ring-1 ring-white/10"
         }
         draggable={false}
       />
@@ -83,8 +85,8 @@ function ShotFigure({ shot, title }: { shot: Shot; title: string }) {
 
 /** Coluna de telas: janelas web empilhadas; celulares lado a lado (4 viram 2 x 2). */
 function Shots({ shots, title }: { shots: Shot[]; title: string }) {
-  const phones = shots.filter((s) => s.frame !== "desktop");
-  const webs = shots.filter((s) => s.frame === "desktop");
+  const phones = shots.filter((s) => s.frame !== "desktop" && s.frame !== "wide");
+  const webs = shots.filter((s) => s.frame === "desktop" || s.frame === "wide");
   const cols = phones.length >= 4 ? 2 : phones.length;
   return (
     <div className="flex flex-col gap-8">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Cover from "@/components/Cover";
+import GraphicSection from "@/components/GraphicSection";
 import ProjectMenu from "@/components/ProjectMenu";
 import { projects } from "@/data/projects";
 
@@ -21,6 +22,7 @@ export default function ProjectStage() {
   const coverRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLUListElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null); // painel: cases em cima, design gráfico embaixo
 
   const progress = useRef(0);
   const lastDir = useRef<1 | -1>(1);
@@ -29,6 +31,7 @@ export default function ProjectStage() {
   const lastStripMove = useRef(0);
   const lastWheel = useRef(0);
   const [open, setOpen] = useState(false); // painel aberto (para foco, leitores de tela e bolinhas)
+  const [below, setBelow] = useState(false); // rolou até o design gráfico
   const setStrip = useCallback((el: HTMLUListElement | null) => {
     stripRef.current = el;
   }, []);
@@ -76,8 +79,15 @@ export default function ProjectStage() {
     anim.current = null;
   };
 
+  /** Rola o painel até os cases (false) ou o design gráfico (true). */
+  const showGraphic = useCallback((show: boolean) => {
+    const sheet = sheetRef.current;
+    sheet?.scrollTo({ top: show ? sheet.clientHeight : 0, behavior: "smooth" });
+  }, []);
+
   const animateTo = useCallback(
     (target: 0 | 1) => {
+      if (target === 0) sheetRef.current?.scrollTo({ top: 0 });
       goal.current = target;
       run();
     },
@@ -118,9 +128,17 @@ export default function ProjectStage() {
 
       const strip = stripRef.current;
 
-      // Painel aberto: a roda anda a faixa; no início dela, um gesto NOVO para cima desce a cortina.
-      if (goal.current === 1 && progress.current > 0.97 && strip) {
+      // Painel aberto: a roda anda a faixa e, no fim dela, desce para o design gráfico.
+      // No início de tudo, um gesto NOVO para cima desce a cortina.
+      const sheet = sheetRef.current;
+      if (goal.current === 1 && progress.current > 0.97 && strip && sheet) {
         const atStart = strip.scrollLeft <= 0;
+        const atEnd = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 1;
+        if (sheet.scrollTop > 0 || (delta > 0 && atEnd)) {
+          sheet.scrollTop += delta;
+          lastStripMove.current = now;
+          return;
+        }
         if (delta > 0 || !atStart) {
           strip.scrollLeft += delta;
           lastStripMove.current = now;
@@ -142,6 +160,11 @@ export default function ProjectStage() {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (e.key === " " && (tag === "A" || tag === "BUTTON")) return; // espaço em botão = clique
       e.preventDefault();
+      const sheet = sheetRef.current;
+      if (sheet && goal.current === 1 && (down || sheet.scrollTop > 0)) {
+        showGraphic(down);
+        return;
+      }
       lastDir.current = down ? 1 : -1;
       animateTo(down ? 1 : 0);
     };
@@ -150,7 +173,7 @@ export default function ProjectStage() {
     let startX = 0;
     let startY = 0;
     let lastY = 0;
-    let axis: "x" | "y" | null = null;
+    let axis: "x" | "y" | "sheet" | null = null;
     const onTouchStart = (e: TouchEvent) => {
       goal.current = progress.current; // "pega" a cortina onde ela está
       startX = e.touches[0].clientX;
@@ -163,8 +186,11 @@ export default function ProjectStage() {
       if (!axis) {
         if (Math.abs(x - startX) < 6 && Math.abs(y - startY) < 6) return;
         axis = Math.abs(y - startY) > Math.abs(x - startX) ? "y" : "x";
+        // Com o painel aberto, arrastar para cima (ou já lá embaixo) é a rolagem normal do painel.
+        const sheet = sheetRef.current;
+        if (axis === "y" && sheet && progress.current > 0.97 && (y < startY || sheet.scrollTop > 0)) axis = "sheet";
       }
-      if (axis !== "y") return; // horizontal = a faixa rola sozinha
+      if (axis !== "y") return; // horizontal e rolagem do painel são nativas
       e.preventDefault();
       nudge((lastY - y) / window.innerHeight);
       lastY = y;
@@ -188,13 +214,16 @@ export default function ProjectStage() {
       if (idle.current) window.clearTimeout(idle.current);
       stop();
     };
-  }, [animateTo, nudge, settle]);
+  }, [animateTo, nudge, settle, showGraphic]);
 
   // Voltando de um case (/#projetos ou /#slug), abre direto com o painel aberto.
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    progress.current = goal.current = hash === "projetos" || projects.some((p) => p.slug === hash) ? 1 : 0;
+    const openPanel = hash === "projetos" || hash === "design" || projects.some((p) => p.slug === hash);
+    progress.current = goal.current = openPanel ? 1 : 0;
     paint();
+    const sheet = sheetRef.current;
+    if (hash === "design" && sheet) sheet.scrollTop = sheet.clientHeight;
   }, [paint]);
 
   // Trava o scroll da página (some a barra de scroll).
@@ -222,7 +251,7 @@ export default function ProjectStage() {
       {/* Cortina: painel de projetos */}
       <div
         ref={panelRef}
-        className="absolute inset-0 flex items-center overflow-hidden border-t will-change-transform"
+        className="absolute inset-0 overflow-hidden border-t will-change-transform"
         style={{
           backgroundColor: BG,
           borderColor: `${FG}1F`,
@@ -232,17 +261,29 @@ export default function ProjectStage() {
         aria-hidden={!open}
         inert={!open}
       >
-        <ProjectMenu onStrip={setStrip} />
+        <div
+          ref={sheetRef}
+          className="h-full w-full overflow-y-auto [scrollbar-width:none]"
+          onScroll={(e) => setBelow(e.currentTarget.scrollTop > e.currentTarget.clientHeight / 2)}
+        >
+          <div className="flex h-full items-center">
+            <ProjectMenu onStrip={setStrip} onGraphic={() => showGraphic(true)} />
+          </div>
+          <GraphicSection />
+        </div>
       </div>
 
-      {/* Bolinhas: capa / projetos */}
+      {/* Bolinhas: capa / projetos / design gráfico */}
       <nav className="fixed right-6 top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-3">
-        {(["Início", "Projetos"] as const).map((label, i) => {
-          const isActive = (i === 1) === open;
+        {(["Início", "Projetos", "Design gráfico"] as const).map((label, i) => {
+          const isActive = i === (!open ? 0 : below ? 2 : 1);
           return (
             <button
               key={label}
-              onClick={() => animateTo(i as 0 | 1)}
+              onClick={() => {
+                animateTo(i === 0 ? 0 : 1);
+                if (i > 0) showGraphic(i === 2);
+              }}
               aria-label={`Ir para ${label}`}
               aria-current={isActive}
               className="rounded-full transition-all duration-300"

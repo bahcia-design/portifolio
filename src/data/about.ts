@@ -11,11 +11,7 @@ export type TimelineItem = {
   place: string;
   start: string;
   end?: string;
-  /** Rótulo curto para a régua do tempo */
-  short: string;
   points: string[];
-  /** Destaque visual: a fase de mídias digitais ganha um tratamento próprio */
-  digital?: boolean;
 };
 
 export const about = {
@@ -30,12 +26,11 @@ export const about = {
       title: "Designer UI/UX",
       place: "Globals",
       start: "2025-01",
-      short: "Globals",
       points: [
-        "Respondo pelo design dos produtos web e mobile, do Discovery ao acompanhamento da implementação.",
-        "Estruturei o Design System de um produto white-label: trocar de marca virou ajuste de configuração, não redesenho de telas.",
-        "Construo interfaces funcionais com IA generativa e avalio o que ela gera: usabilidade, aderência ao Design System e requisitos.",
-        "Estruturei e conduzi treinamentos internos de UI/UX e de testes com usuários para os desenvolvedores.",
+        "Design de produtos web e mobile, do Discovery à implementação.",
+        "Design System white-label: trocar de marca virou configuração, não redesenho.",
+        "Interfaces funcionais com IA generativa, avaliando o que ela entrega.",
+        "Treinamentos de UI/UX e testes com usuários para o time de dev.",
       ],
     },
     {
@@ -44,16 +39,6 @@ export const about = {
       place: "FAM · Faculdade de Americana",
       start: "2025-06",
       end: "2025-06",
-      short: "Graduação",
-      points: [],
-    },
-    {
-      kind: "estudo",
-      title: "Introdução ao Design de Interação (UX/UI)",
-      place: "TIC em Trilhas",
-      start: "2025-01",
-      end: "2025-01",
-      short: "Curso UX/UI",
       points: [],
     },
     {
@@ -62,26 +47,12 @@ export const about = {
       place: "Garlic Mídias Criativas",
       start: "2024-05",
       end: "2024-10",
-      short: "Garlic",
-      digital: true,
       points: [
-        "Identidades visuais completas: logotipo, padrões visuais e tipografia.",
-        "Materiais para redes sociais: packs para LinkedIn, Instagram e Facebook.",
+        "Identidades visuais: logotipo, padrões e tipografia.",
+        "Packs de conteúdo para Instagram, LinkedIn e Facebook.",
       ],
     },
   ] satisfies TimelineItem[],
-
-  /** Época de mídias digitais: os formatos com que trabalhei (Garlic). */
-  digital: {
-    title: "A base: mídias digitais",
-    text: "Antes do produto, vieram a marca e a rede social. No estágio na Garlic Mídias Criativas, criei identidades visuais completas e packs de conteúdo para três redes.",
-    formats: [
-      { label: "Identidade visual", detail: "logotipo · padrões · tipografia", ratio: "1 / 1" },
-      { label: "Instagram", detail: "pack de posts", ratio: "4 / 5" },
-      { label: "LinkedIn", detail: "pack de posts", ratio: "1.91 / 1" },
-      { label: "Facebook", detail: "pack de posts", ratio: "1.91 / 1" },
-    ],
-  },
 
   skills: [
     {
@@ -101,9 +72,4 @@ export const about = {
       items: ["HTML e CSS", "APIs REST", "BDD", "Critérios de aceite", "Scrum"],
     },
   ],
-
-  studying: {
-    title: "Linguagem Secreta (Rian Dutra)",
-    detail: "Psicologia aplicada ao design, marketing e negócio · em andamento",
-  },
 };
